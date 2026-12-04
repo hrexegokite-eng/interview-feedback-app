@@ -178,7 +178,7 @@
   .fnf-preview { position: absolute; inset: 0 auto auto 0; }
   .fnf-paper {
     width: 210mm !important;
-    min-height: 297mm !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 16mm 15mm !important;
     overflow: visible !important;
@@ -186,5 +186,9 @@
     zoom: 1 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+  .fnf-workspace-panel > :not(.fnf-builder),
+  .fnf-builder > :not(.fnf-preview) {
+    display: none !important;
   }
 }
