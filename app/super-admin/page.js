@@ -8,6 +8,7 @@ const MODULE_NAMES = {
   'interview-feedback': 'Interview Feedback',
   'exit-form': 'Exit Form',
   hrops: 'HROps',
+  'employee-directory': 'Employee Directory',
 };
 
 function formatStorage(bytes) {

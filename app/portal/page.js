@@ -241,54 +241,51 @@ export default function Portal() {
           </div>
         </div>}
 
-        {/* Future Module Placeholder 1: Employee Directory */}
-        <div
-          className="card portal-module-coming"
-          style={{
-            padding: 26,
-            borderRadius: 18,
-            border: '1px dashed var(--line)',
-            background: 'var(--card)',
-            opacity: 0.65,
-            cursor: 'not-allowed',
+        {modules['employee-directory'] && <div
+          role="button"
+          tabIndex={0}
+          onClick={() => router.push('/employee-directory')}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              router.push('/employee-directory');
+            }
           }}
+          className="card portal-module"
         >
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 20 }}>
-            <div
-              style={{
-                width: 52,
-                height: 52,
-                borderRadius: 14,
-                background: 'var(--soft)',
-                display: 'grid',
-                placeItems: 'center',
-                color: 'var(--mut)',
-              }}
-            >
+            <div style={{
+              width: 52,
+              height: 52,
+              borderRadius: 14,
+              background: 'linear-gradient(135deg, var(--acc), var(--acc2))',
+              display: 'grid',
+              placeItems: 'center',
+              color: '#fff',
+            }}>
               <Icon n="user" s={24} />
             </div>
-            <span
-              style={{
-                padding: '4px 10px',
-                borderRadius: 99,
-                fontSize: 11.5,
-                fontWeight: 500,
-                background: 'var(--soft)',
-                color: 'var(--mut)',
-              }}
-            >
-              Coming Soon
-            </span>
+            <span style={{
+              padding: '4px 10px',
+              borderRadius: 99,
+              fontSize: 11.5,
+              fontWeight: 600,
+              background: 'var(--okb)',
+              color: 'var(--ok)',
+            }}>● Active Module</span>
           </div>
 
-          <h2 style={{ fontSize: 19, fontWeight: 600, margin: '0 0 8px', color: 'var(--ink2)' }}>
+          <h2 style={{ fontSize: 20, fontWeight: 700, margin: '0 0 8px', letterSpacing: '-0.01em' }}>
             Employee Directory
           </h2>
-
-          <p className="mut" style={{ fontSize: 13.5, lineHeight: 1.55, margin: 0 }}>
-            Centralized team profiles, department rosters, reporting hierarchies, and staff contact information.
+          <p className="mut" style={{ fontSize: 13.5, lineHeight: 1.55, margin: '0 0 22px' }}>
+            Browse employee profiles, departments, and work locations.
           </p>
-        </div>
+          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', paddingTop: 16, borderTop: '1px solid var(--line)' }}>
+            <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--mut)' }}>Employee profiles</span>
+            <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Open Directory →</span>
+          </div>
+        </div>}
 
         {/* Future Module Placeholder 2: Performance Reviews */}
         <div
