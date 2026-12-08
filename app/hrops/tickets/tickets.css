@@ -75,6 +75,11 @@
 .hrops-ticket-status.in_progress i { background: var(--hd); }
 .hrops-ticket-status.completed { border-color: var(--okb); background: var(--okb); color: var(--ok); }
 .hrops-ticket-status.completed i { background: var(--ok); }
+.hrops-ticket-status-select { width: 122px; min-height: 31px; padding: 4px 7px; border: 1px solid var(--line); border-radius: 20px; font-size: 10px; font-weight: 700; cursor: pointer; box-shadow: none; }
+.hrops-ticket-status-select.open { border-color: var(--accb); background: var(--accb); color: var(--acc); }
+.hrops-ticket-status-select.in_progress { border-color: var(--hdb); background: var(--hdb); color: var(--hd); }
+.hrops-ticket-status-select.completed { border-color: var(--okb); background: var(--okb); color: var(--ok); }
+.hrops-ticket-status-select:disabled { cursor: wait; opacity: .7; }
 .hrops-ticket-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .hrops-ticket-action,
 .hrops-ticket-done,

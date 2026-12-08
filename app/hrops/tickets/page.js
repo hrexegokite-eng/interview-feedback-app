@@ -291,7 +291,17 @@ export default function HropsTicketsPage() {
                     <span className={`hrops-ticket-due${overdue ? ' overdue' : ''}`} data-label="Due date">
                       {overdue && <b>Overdue · </b>}{dateLabel(dueDate)}
                     </span>
-                    <span data-label="Status"><span className={`hrops-ticket-status ${ticket.status}`}><i />{STATUS_LABELS[ticket.status]}</span></span>
+                    <span data-label="Status">
+                      <select
+                        className={`hrops-ticket-status-select ${ticket.status}`}
+                        aria-label={`Update status for ${ticket.title}`}
+                        value={ticket.status}
+                        disabled={busy}
+                        onChange={(event) => updateTicketStatus(ticket, event.target.value)}
+                      >
+                        {Object.entries(STATUS_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
+                      </select>
+                    </span>
                     <div className="hrops-ticket-actions">
                       <button type="button" className="hrops-ticket-action" aria-label={`Edit ${ticket.title}`} disabled={busy} onClick={() => editTicket(ticket)}>Edit</button>
                       {ticket.status === 'open' && <button type="button" className="hrops-ticket-progress" disabled={busy} onClick={() => updateTicketStatus(ticket, 'in_progress')}>Start progress</button>}
