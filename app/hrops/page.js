@@ -2,9 +2,17 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon, LoadingState, Logo, api } from '@/components/ui';
+import HropsTicketReminders from '@/components/hrops-ticket-reminders';
 import './hrops.css';
 
 const tools = [
+  {
+    title: 'HR Ops Tickets',
+    shortName: 'Tickets',
+    description: 'Create personal follow-ups, share them with HROps, track progress, and get due-date reminders.',
+    route: '/hrops/tickets',
+    icon: 'check',
+  },
   {
     title: 'Full & Final Settlement',
     shortName: 'FNF',
@@ -72,6 +80,8 @@ export default function HropsHome() {
         </header>
 
         {error && <p className="err" role="alert">{error}</p>}
+
+        <HropsTicketReminders />
 
         <section className="hrops-tools-grid" aria-label="HROps tools">
           {tools.map((tool) => (

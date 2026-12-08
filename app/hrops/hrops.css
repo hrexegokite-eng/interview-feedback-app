@@ -26,8 +26,19 @@
 .hrops-tool-label { color: var(--acc); font-size: 11px; font-weight: 700; text-transform: uppercase; }
 .hrops-tool-card strong { font-size: 18px; }
 .hrops-tool-open { align-self: end; color: var(--acc); font-size: 13px; font-weight: 600; }
+.hrops-reminders { margin-bottom: 18px; padding: 16px 18px; }
+.hrops-reminders-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hrops-reminders-heading p { margin: 4px 0 0; }
+.hrops-reminder-enabled { color: var(--ok); font-size: 12px; font-weight: 600; }
+.hrops-reminder-list { display: grid; gap: 7px; margin: 12px 0 0; padding: 0; list-style: none; }
+.hrops-reminder-list li { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; border-top: 1px solid var(--line); font-size: 13px; }
+.hrops-reminder-list a { color: var(--link); }
+.hrops-due-today { color: var(--hd); }
+.hrops-overdue { color: var(--no); font-weight: 700; }
 
 @media (max-width: 560px) {
   .hrops-brand-title { padding-left: 9px; font-size: 12px; }
   .hrops-tool-card { min-height: 180px; }
+  .hrops-reminders-heading { align-items: flex-start; flex-direction: column; }
+  .hrops-reminder-list li { align-items: flex-start; flex-direction: column; gap: 4px; }
 }
