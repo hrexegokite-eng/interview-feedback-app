@@ -16,6 +16,9 @@ function formatTimestamp(date) {
 }
 
 export default function PayslipDocument({ form, totals, generatedAt, previewScale = 1 }) {
+  const hasEarnings = totals.earnings.length > 0;
+  const hasDeductions = totals.deductions.length > 0;
+
   return (
     <article className="payslip-paper" style={{ '--payslip-scale': previewScale }}>
       <div className="payslip-company">{form.company || 'Company name'}</div>
@@ -52,22 +55,37 @@ export default function PayslipDocument({ form, totals, generatedAt, previewScal
         </tr></tbody>
       </table>
       <div className="payslip-earnings-spacer" />
-      <table className="payslip-earnings">
-        <thead><tr><th>Earnings</th><th className="center">Full</th><th className="center">Earned Wages</th><th>Deductions</th><th className="right">Amount</th></tr></thead>
-        <tbody>
-          {Array.from({ length: Math.max(form.earnings.length, form.deductions.length, 5) }, (_, index) => (
-            <tr key={index}>
-              <td>{totals.earnings[index]?.name || ''}</td>
-              <td className="right">{totals.earnings[index] ? INR.format(totals.earnings[index].full) : ''}</td>
-              <td className="right">{totals.earnings[index] ? INR.format(totals.earnings[index].earned) : ''}</td>
-              <td>{totals.deductions[index]?.name || ''}</td>
-              <td className="right">{totals.deductions[index] ? INR.format(totals.deductions[index].amount) : ''}</td>
+      {(hasEarnings || hasDeductions) && (
+        <table className="payslip-earnings">
+          <thead><tr>
+            {hasEarnings && <><th>Earnings</th><th className="center">Full</th><th className="center">Earned Wages</th></>}
+            {hasDeductions && <><th>Deductions</th><th className="right">Amount</th></>}
+          </tr></thead>
+          <tbody>
+            {Array.from({ length: Math.max(form.earnings.length, form.deductions.length, 5) }, (_, index) => (
+              <tr key={index}>
+                {hasEarnings && <>
+                  <td>{totals.earnings[index]?.name || ''}</td>
+                  <td className="right">{totals.earnings[index] ? INR.format(totals.earnings[index].full) : ''}</td>
+                  <td className="right">{totals.earnings[index] ? INR.format(totals.earnings[index].earned) : ''}</td>
+                </>}
+                {hasDeductions && <>
+                  <td>{totals.deductions[index]?.name || ''}</td>
+                  <td className="right">{totals.deductions[index] ? INR.format(totals.deductions[index].amount) : ''}</td>
+                </>}
+              </tr>
+            ))}
+            {hasEarnings && <tr className="payslip-highlight">
+              <td>Fixed Gross</td><td className="right">₹{INR.format(totals.fixedGross)}</td><td />
+              {hasDeductions && <td colSpan={2} />}
+            </tr>}
+            <tr className="payslip-highlight">
+              {hasEarnings && <><td>Total Earnings</td><td /><td className="right">₹{INR.format(totals.totalEarnings)}</td></>}
+              {hasDeductions && <><td>Total Deduction</td><td className="right">₹{INR.format(totals.totalDeductions)}</td></>}
             </tr>
-          ))}
-          <tr className="payslip-highlight"><td>Fixed Gross</td><td className="right">₹{INR.format(totals.fixedGross)}</td><td /><td colSpan={2} /></tr>
-          <tr className="payslip-highlight"><td>Total Earnings</td><td /><td className="right">₹{INR.format(totals.totalEarnings)}</td><td>Total Deduction</td><td className="right">₹{INR.format(totals.totalDeductions)}</td></tr>
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      )}
       <div className="payslip-net">
         <div className="payslip-net-top"><b>Total Net Payable</b><strong>₹{INR.format(totals.net)}</strong></div>
         <div className="payslip-words">{amountInWords(totals.net)} Rupees only</div>
