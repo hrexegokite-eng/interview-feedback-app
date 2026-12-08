@@ -1,6 +1,6 @@
 import { bad, getAdmin, logAdminAction } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { hashPassword, isValidPassword, verifyPassword } from '@/lib/password-auth';
+import { hashPassword, isValidPassword, MIN_PASSWORD_LENGTH, verifyPassword } from '@/lib/password-auth';
 
 export async function POST(request) {
   const admin = await getAdmin({ allowPasswordChange: true });
@@ -10,7 +10,7 @@ export async function POST(request) {
   const currentPassword = typeof body?.currentPassword === 'string' ? body.currentPassword : '';
   const newPassword = typeof body?.newPassword === 'string' ? body.newPassword : '';
   if (!currentPassword || currentPassword.length > 128) return bad('Enter your current password.');
-  if (!isValidPassword(newPassword)) return bad('New passwords must be 12 to 128 characters long.');
+  if (!isValidPassword(newPassword)) return bad(`New passwords must be ${MIN_PASSWORD_LENGTH} to 128 characters long.`);
   if (currentPassword === newPassword) return bad('Choose a new password different from your temporary password.');
 
   const accounts = await sql`SELECT password_hash FROM admin_users WHERE email = ${admin.email}`;

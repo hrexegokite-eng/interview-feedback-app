@@ -2,6 +2,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Av, Icon, LoadingState, Logo, api, fmt } from '@/components/ui';
+import { MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH } from '@/lib/password-constants';
 import FeedbackForms from './FeedbackForms';
 
 const MODULE_NAMES = {
@@ -297,7 +298,7 @@ export default function SuperAdmin() {
                 <p className="sm mut">Set an email ID and temporary password. Users must change it at first sign-in; existing password logins will be reset.</p>
                 <div className="super-admin-account-fields">
                   <input aria-label="Custom user email address" type="email" required maxLength={254} placeholder="user@company.com" value={customEmail} onChange={(event) => setCustomEmail(event.target.value)} />
-                  <input aria-label="Temporary password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} placeholder="Temporary password (12+ characters)" value={temporaryPassword} onChange={(event) => setTemporaryPassword(event.target.value)} />
+                  <input aria-label="Temporary password" type="password" autoComplete="new-password" required minLength={MIN_PASSWORD_LENGTH} maxLength={MAX_PASSWORD_LENGTH} placeholder={`Temporary password (${MIN_PASSWORD_LENGTH}+ characters)`} value={temporaryPassword} onChange={(event) => setTemporaryPassword(event.target.value)} />
                   <button className="btn primary" type="submit" disabled={busy}>Create user</button>
                 </div>
               </form>

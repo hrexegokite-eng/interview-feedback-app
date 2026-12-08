@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon, LoadingState, Logo, api } from '@/components/ui';
+import { MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '@/lib/password-constants';
 import './change-password.css';
 
 export default function ChangePasswordPage() {
@@ -86,8 +87,8 @@ export default function ChangePasswordPage() {
               type="password"
               autoComplete="new-password"
               required
-              minLength={12}
-              maxLength={128}
+              minLength={MIN_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
               value={newPassword}
               onChange={(event) => setNewPassword(event.target.value)}
               aria-describedby="password-requirement"
@@ -99,13 +100,13 @@ export default function ChangePasswordPage() {
               type="password"
               autoComplete="new-password"
               required
-              minLength={12}
-              maxLength={128}
+              minLength={MIN_PASSWORD_LENGTH}
+              maxLength={MAX_PASSWORD_LENGTH}
               value={confirmPassword}
               onChange={(event) => setConfirmPassword(event.target.value)}
             />
           </label>
-          <p id="password-requirement" className="password-requirement">Use at least 12 characters.</p>
+          <p id="password-requirement" className="password-requirement">Use at least {MIN_PASSWORD_LENGTH} characters.</p>
           {error && <p className="err" role="alert">{error}</p>}
           <button className="btn primary full" type="submit" disabled={busy}>
             {busy ? 'Updating password…' : 'Update password and continue'}

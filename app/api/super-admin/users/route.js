@@ -1,6 +1,6 @@
 import { bad, getAdmin, logAdminAction } from '@/lib/auth';
 import { sql } from '@/lib/db';
-import { hashPassword, isValidPassword } from '@/lib/password-auth';
+import { hashPassword, isValidPassword, MIN_PASSWORD_LENGTH } from '@/lib/password-auth';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -13,7 +13,7 @@ export async function POST(request) {
   const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
   const password = typeof body?.password === 'string' ? body.password : '';
   if (!EMAIL.test(email) || email.length > 254) return bad('Enter a valid email address.');
-  if (!isValidPassword(password)) return bad('Temporary passwords must be 12 to 128 characters long.');
+  if (!isValidPassword(password)) return bad(`Temporary passwords must be ${MIN_PASSWORD_LENGTH} to 128 characters long.`);
 
   const passwordHash = await hashPassword(password);
   const users = await sql`
