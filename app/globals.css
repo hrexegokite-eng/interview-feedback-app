@@ -3125,3 +3125,60 @@ body:has(.login-wrap) .theme-toggle {
     bottom: calc(76px + env(safe-area-inset-bottom, 0px));
   }
 }
+
+.hrops-assignment-notifications {
+  position: fixed;
+  z-index: 10001;
+  top: max(16px, env(safe-area-inset-top, 16px));
+  right: max(16px, env(safe-area-inset-right, 16px));
+  display: grid;
+  width: min(390px, calc(100vw - 32px));
+  max-height: calc(100dvh - 32px);
+  gap: 10px;
+  overflow: auto;
+  pointer-events: none;
+}
+
+.hrops-assignment-notification,
+.hrops-assignment-notification-error {
+  margin: 0;
+  border: 1px solid color-mix(in srgb, var(--acc) 35%, var(--line));
+  border-radius: 13px;
+  background: var(--card);
+  color: var(--ink);
+  box-shadow: var(--sh-lg);
+  pointer-events: auto;
+}
+
+.hrops-assignment-notification {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 30px;
+  align-items: start;
+  gap: 12px;
+  padding: 15px;
+  animation: fadein .2s var(--ease-std);
+}
+
+.hrops-assignment-notification-copy {
+  display: grid;
+  min-width: 0;
+  gap: 5px;
+}
+
+.hrops-assignment-notification-copy strong { color: var(--acc); font-size: 11px; }
+.hrops-assignment-notification-copy > span { overflow-wrap: anywhere; font-size: 14px; font-weight: 650; }
+.hrops-assignment-notification-copy small { overflow-wrap: anywhere; color: var(--mut); font-size: 11px; }
+.hrops-assignment-notification-copy a { width: fit-content; margin-top: 3px; color: var(--link); font-size: 11px; font-weight: 650; }
+.hrops-assignment-notification-close { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--mut); font-size: 21px; line-height: 1; cursor: pointer; }
+.hrops-assignment-notification-close:hover { border-color: var(--acc); color: var(--acc); }
+.hrops-assignment-notification-close:disabled { cursor: wait; opacity: .55; }
+.hrops-assignment-notification-error { padding: 10px 12px; color: var(--no); font-size: 12px; }
+
+@media (max-width: 600px) {
+  .hrops-assignment-notifications {
+    top: max(12px, env(safe-area-inset-top, 12px));
+    right: 12px;
+    width: calc(100vw - 24px);
+    max-height: 55vh;
+  }
+}

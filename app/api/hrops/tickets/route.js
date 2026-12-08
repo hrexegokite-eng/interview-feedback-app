@@ -44,9 +44,18 @@ export async function POST(request) {
   const assignedTo = parsed.data.assignedToProvided ? parsed.data.assignedTo : admin.email;
   if (assignedTo && !(await isHropsAdmin(assignedTo))) return bad('Choose an admin with HROps access as the assignee.');
   const tickets = await sql`
-    INSERT INTO hrops_tickets (title, description, due_date, priority, created_by, assigned_to)
-    VALUES (${title}, ${description}, ${dueDate}::date, ${priority}, ${admin.email}, ${assignedTo})
-    RETURNING id, title, description, due_date, priority, status, created_by, assigned_to, created_at, updated_at, completed_at
+    WITH new_ticket AS (
+      INSERT INTO hrops_tickets (title, description, due_date, priority, created_by, assigned_to)
+      VALUES (${title}, ${description}, ${dueDate}::date, ${priority}, ${admin.email}, ${assignedTo})
+      RETURNING id, title, description, due_date, priority, status, created_by, assigned_to, created_at, updated_at, completed_at
+    ), assignment_notification AS (
+      INSERT INTO hrops_ticket_notifications (ticket_id, recipient_email, ticket_title, assigned_by)
+      SELECT id, assigned_to, title, ${admin.email}
+      FROM new_ticket
+      WHERE assigned_to IS NOT NULL AND assigned_to <> created_by
+      RETURNING id
+    )
+    SELECT * FROM new_ticket
   `;
   return Response.json(tickets[0], { status: 201 });
 }
