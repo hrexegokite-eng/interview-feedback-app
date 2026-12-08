@@ -43,7 +43,7 @@
 .hrops-ticket-table-head,
 .hrops-ticket-row {
   display: grid;
-  grid-template-columns: minmax(220px, 2.1fr) minmax(105px, 1fr) minmax(88px, .75fr) minmax(118px, 1fr) minmax(110px, .9fr) 126px;
+  grid-template-columns: minmax(220px, 2.1fr) minmax(105px, 1fr) minmax(88px, .75fr) minmax(118px, 1fr) minmax(110px, .9fr) 194px;
   align-items: center;
   gap: 12px;
 }
@@ -76,10 +76,13 @@
 .hrops-ticket-status.completed i { background: var(--ok); }
 .hrops-ticket-actions { display: flex; justify-content: flex-end; gap: 6px; }
 .hrops-ticket-action,
-.hrops-ticket-done { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink2); font-size: 11px; cursor: pointer; }
+.hrops-ticket-done,
+.hrops-ticket-progress { padding: 6px 9px; border: 1px solid var(--line); border-radius: 7px; background: transparent; color: var(--ink2); font-size: 11px; cursor: pointer; white-space: nowrap; }
 .hrops-ticket-action:hover { border-color: var(--acc); color: var(--acc); }
 .hrops-ticket-done { border-color: var(--acc); background: var(--acc); color: var(--inv); font-weight: 700; }
 .hrops-ticket-done:hover { filter: brightness(1.08); }
+.hrops-ticket-progress { border-color: var(--hdb); background: var(--hdb); color: var(--hd); font-weight: 700; }
+.hrops-ticket-progress:hover { border-color: var(--hd); }
 .hrops-ticket-empty { display: grid; justify-items: center; gap: 8px; padding: 54px 20px; color: var(--mut); text-align: center; }
 .hrops-ticket-empty strong { color: var(--ink); font-size: 14px; }
 .hrops-ticket-empty > span:not(.hrops-ticket-empty-icon) { font-size: 12px; }
@@ -106,7 +109,7 @@
 
 @media (max-width: 1120px) {
   .hrops-ticket-table-head,
-  .hrops-ticket-row { grid-template-columns: minmax(190px, 2fr) minmax(80px, .8fr) minmax(86px, .8fr) minmax(105px, .9fr) minmax(100px, .9fr); }
+  .hrops-ticket-row { grid-template-columns: minmax(190px, 2fr) minmax(80px, .8fr) minmax(86px, .8fr) minmax(105px, .9fr) 194px; }
   .hrops-ticket-table-head > :nth-child(2),
   .hrops-ticket-owner { display: none; }
   .hrops-ticket-actions { grid-column: 5; grid-row: 1; }

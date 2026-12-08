@@ -141,7 +141,7 @@ export default function HropsTicketsPage() {
     }
   }
 
-  async function markComplete(ticket) {
+  async function updateTicketStatus(ticket, status) {
     setBusy(true);
     setError('');
     setNotice('');
@@ -153,11 +153,13 @@ export default function HropsTicketsPage() {
           description: ticket.description || '',
           dueDate: String(ticket.due_date).slice(0, 10),
           priority: ticket.priority,
-          status: 'completed',
+          status,
         },
       });
       setTickets((current) => current.map((item) => item.id === saved.id ? saved : item));
-      setNotice('Ticket marked complete. Its reminders have stopped.');
+      setNotice(status === 'completed'
+        ? 'Ticket marked complete. Its reminders have stopped.'
+        : status === 'in_progress' ? 'Ticket moved to in progress.' : 'Ticket reopened.');
     } catch (requestError) {
       setError(requestError.message || 'Could not update this ticket.');
     } finally {
@@ -281,7 +283,11 @@ export default function HropsTicketsPage() {
                     <span data-label="Status"><span className={`hrops-ticket-status ${ticket.status}`}><i />{STATUS_LABELS[ticket.status]}</span></span>
                     <div className="hrops-ticket-actions">
                       <button type="button" className="hrops-ticket-action" aria-label={`Edit ${ticket.title}`} disabled={busy} onClick={() => editTicket(ticket)}>Edit</button>
-                      {ticket.status !== 'completed' && <button type="button" className="hrops-ticket-done" disabled={busy} onClick={() => markComplete(ticket)}>Complete</button>}
+                      {ticket.status === 'open' && <button type="button" className="hrops-ticket-progress" disabled={busy} onClick={() => updateTicketStatus(ticket, 'in_progress')}>Start progress</button>}
+                      {ticket.status === 'in_progress' && <button type="button" className="hrops-ticket-action" disabled={busy} onClick={() => updateTicketStatus(ticket, 'open')}>Move to open</button>}
+                      {ticket.status === 'completed'
+                        ? <button type="button" className="hrops-ticket-action" disabled={busy} onClick={() => updateTicketStatus(ticket, 'open')}>Reopen</button>
+                        : <button type="button" className="hrops-ticket-done" disabled={busy} onClick={() => updateTicketStatus(ticket, 'completed')}>Complete</button>}
                     </div>
                   </article>
                 );
