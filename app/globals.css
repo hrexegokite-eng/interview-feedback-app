@@ -1961,6 +1961,7 @@ input:focus, textarea:focus, select:focus {
 }
 
 .portal-module {
+  cursor: pointer;
   transition: transform var(--dur) var(--ease-std), box-shadow var(--dur) var(--ease-std), border-color var(--dur) var(--ease-std);
 }
 
