@@ -28,14 +28,14 @@ export default function HropsTicketReminders() {
 
     async function refresh() {
       try {
-        const [tickets, admin] = await Promise.all([
+        const [ticketData, admin] = await Promise.all([
           api('/api/hrops/tickets'),
           api('/api/auth/me'),
         ]);
         if (!active) return;
         const today = todayKey();
-        const dueTickets = tickets.filter((ticket) => (
-          ticket.created_by === admin.email
+        const dueTickets = ticketData.tickets.filter((ticket) => (
+          (ticket.created_by === admin.email || ticket.assigned_to === admin.email)
           && ticket.status !== 'completed'
           && String(ticket.due_date).slice(0, 10) <= today
         ));

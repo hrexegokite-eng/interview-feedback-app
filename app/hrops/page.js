@@ -9,7 +9,7 @@ const tools = [
   {
     title: 'HR Ops Tickets',
     shortName: 'Tickets',
-    description: 'Create personal follow-ups, share them with HROps, track progress, and get due-date reminders.',
+    description: 'Allocate tickets to HROps admins, follow manager-chain progress, and get due-date reminders.',
     route: '/hrops/tickets',
     icon: 'check',
   },

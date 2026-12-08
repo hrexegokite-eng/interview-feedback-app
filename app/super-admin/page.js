@@ -155,6 +155,24 @@ export default function SuperAdmin() {
     }
   }
 
+  async function setAdminManager(admin, managerEmail) {
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await api('/api/super-admin', {
+        method: 'PATCH',
+        body: { email: admin.email, managerEmail: managerEmail || null },
+      });
+      setMessage(`Manager updated for ${admin.email}.`);
+      await load();
+    } catch (actionError) {
+      setError(actionError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function logout() {
     await api('/api/auth/logout', { method: 'POST' });
     router.replace('/login');
@@ -283,7 +301,7 @@ export default function SuperAdmin() {
         <div className="split">
           <section className="card">
             <h2>Admin access</h2>
-            <p className="sm mut">Allow Google accounts or create email-and-password users. Allocate modules to each account below.</p>
+            <p className="sm mut">Allow Google accounts or create email-and-password users. Allocate modules and set HROps reporting managers for ticket work allocation.</p>
             <div className="super-admin-account-forms">
               <form className="super-admin-account-form" onSubmit={addAdmin}>
                 <h3>Allow Google sign-in</h3>
@@ -314,6 +332,7 @@ export default function SuperAdmin() {
                         {admin.role === 'superadmin' ? 'Super admin' : 'Admin'}
                         {admin.role !== 'superadmin' && ` · ${admin.has_password ? 'Email + password' : 'Google sign-in'}`}
                         {admin.must_change_password ? ' · Temporary password change required' : ''}
+                        {admin.manager_email ? ` · Reports to ${admin.manager_email}` : ''}
                         {' · Added '}{fmt(admin.created_at)}
                       </div>
                     </div>
@@ -324,7 +343,7 @@ export default function SuperAdmin() {
                         aria-expanded={expandedAdmin === admin.email}
                         onClick={() => setExpandedAdmin(expandedAdmin === admin.email ? '' : admin.email)}
                       >
-                        {expandedAdmin === admin.email ? 'Hide modules' : 'Allocate modules'}
+                        {expandedAdmin === admin.email ? 'Hide details' : 'Manage access'}
                       </button>
                     )}
                     {admin.role !== 'superadmin' && (
@@ -333,6 +352,27 @@ export default function SuperAdmin() {
                   </div>
                   {admin.role === 'admin' && expandedAdmin === admin.email && (
                     <div style={{ margin: '0 0 12px 42px', padding: 12, border: '1px solid var(--line)', borderRadius: 10 }}>
+                      <label className="row" style={{ cursor: 'default' }}>
+                        <span className="grow">
+                          <b>Reports to</b>
+                          <span className="sm mut" style={{ display: 'block' }}>Managers can track tickets created or assigned within their reporting chain.</span>
+                        </span>
+                        <select
+                          aria-label={`Select manager for ${admin.email}`}
+                          value={admin.manager_email || ''}
+                          disabled={busy}
+                          onChange={(event) => setAdminManager(admin, event.target.value)}
+                          style={{ width: 'auto', minWidth: 200, maxWidth: '100%' }}
+                        >
+                          <option value="">No manager</option>
+                          {data?.admins
+                            .filter((candidate) => candidate.email !== admin.email
+                              && (candidate.role === 'superadmin' || candidate.modules?.includes('hrops')))
+                            .map((candidate) => (
+                              <option key={candidate.email} value={candidate.email}>{candidate.email}</option>
+                            ))}
+                        </select>
+                      </label>
                       <p className="sm mut" style={{ margin: '0 0 8px' }}>Choose which active workspace modules this admin can use.</p>
                       {data?.modules.map((module) => (
                         <label key={module.key} className="row" style={{ cursor: 'pointer' }}>

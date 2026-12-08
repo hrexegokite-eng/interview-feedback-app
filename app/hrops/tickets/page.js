@@ -15,8 +15,8 @@ function todayKey() {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-function emptyTicket() {
-  return { id: '', title: '', description: '', dueDate: todayKey(), priority: 'medium', status: 'open' };
+function emptyTicket(assignedTo = '') {
+  return { id: '', title: '', description: '', dueDate: todayKey(), priority: 'medium', status: 'open', assignedTo };
 }
 
 function dateLabel(value) {
@@ -34,6 +34,7 @@ export default function HropsTicketsPage() {
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [tickets, setTickets] = useState([]);
+  const [assignees, setAssignees] = useState([]);
   const [ticketForm, setTicketForm] = useState(emptyTicket);
   const [filter, setFilter] = useState('all');
   const [search, setSearch] = useState('');
@@ -43,9 +44,10 @@ export default function HropsTicketsPage() {
   const [notice, setNotice] = useState('');
 
   async function loadTickets() {
-    const records = await api('/api/hrops/tickets');
-    setTickets(records);
-    return records;
+    const result = await api('/api/hrops/tickets');
+    setTickets(result.tickets);
+    setAssignees(result.assignees);
+    return result.tickets;
   }
 
   useEffect(() => {
@@ -89,16 +91,18 @@ export default function HropsTicketsPage() {
   const visibleTickets = useMemo(() => tickets.filter((ticket) => {
     const matchesFilter = filter === 'all'
       || (filter === 'mine' && ticket.created_by === email)
+      || (filter === 'assigned' && ticket.assigned_to === email)
+      || (filter === 'team' && ticket.created_by !== email && ticket.assigned_to !== email)
       || (filter === 'due' && ticket.status !== 'completed' && String(ticket.due_date).slice(0, 10) <= todayKey())
       || ticket.status === filter;
     const query = search.trim().toLowerCase();
-    const matchesSearch = !query || [ticket.title, ticket.description, ticket.created_by, ticketKey(ticket)]
+    const matchesSearch = !query || [ticket.title, ticket.description, ticket.created_by, ticket.assigned_to, ticketKey(ticket)]
       .some((value) => String(value || '').toLowerCase().includes(query));
     return matchesFilter && matchesSearch;
   }), [tickets, filter, email, search]);
 
   function createTicket() {
-    setTicketForm(emptyTicket());
+    setTicketForm(emptyTicket(email));
     setError('');
     setNotice('');
     setDialogOpen(true);
@@ -112,6 +116,7 @@ export default function HropsTicketsPage() {
       dueDate: String(ticket.due_date).slice(0, 10),
       priority: ticket.priority,
       status: ticket.status,
+      assignedTo: ticket.assigned_to || '',
     });
     setError('');
     setNotice('');
@@ -154,6 +159,7 @@ export default function HropsTicketsPage() {
           dueDate: String(ticket.due_date).slice(0, 10),
           priority: ticket.priority,
           status,
+          assignedTo: ticket.assigned_to,
         },
       });
       setTickets((current) => current.map((item) => item.id === saved.id ? saved : item));
@@ -243,6 +249,8 @@ export default function HropsTicketsPage() {
             {[
               ['all', 'All tickets'],
               ['mine', 'Created by me'],
+              ['assigned', 'Assigned to me'],
+              ['team', 'My team'],
               ['open', 'Open'],
               ['in_progress', 'In progress'],
               ['due', 'Due / overdue'],
@@ -256,7 +264,7 @@ export default function HropsTicketsPage() {
 
           <div className="hrops-ticket-table" role="list" aria-label="Ticket results">
             <div className="hrops-ticket-table-head" aria-hidden="true">
-              <span>Ticket</span><span>Created by</span><span>Priority</span><span>Due date</span><span>Status</span><span />
+              <span>Ticket</span><span>Assigned to</span><span>Created by</span><span>Priority</span><span>Due date</span><span>Status</span><span />
             </div>
             {visibleTickets.length === 0
               ? <div className="hrops-ticket-empty">
@@ -275,6 +283,9 @@ export default function HropsTicketsPage() {
                       <strong>{ticket.title}</strong>
                       {ticket.description && <span className="hrops-ticket-summary">{ticket.description}</span>}
                     </div>
+                    <span className="hrops-ticket-assignee" data-label="Assigned to">
+                      {ticket.assigned_to === email ? 'You' : ticket.assigned_to || 'Unassigned'}
+                    </span>
                     <span className="hrops-ticket-owner" data-label="Created by">{ticket.created_by === email ? 'You' : ticket.created_by || 'Former admin'}</span>
                     <span className={`hrops-ticket-priority ${ticket.priority}`} data-label="Priority"><i />{PRIORITY_LABELS[ticket.priority]}</span>
                     <span className={`hrops-ticket-due${overdue ? ' overdue' : ''}`} data-label="Due date">
@@ -350,8 +361,22 @@ export default function HropsTicketsPage() {
                   </select>
                 </label>
               )}
+              <label>
+                <span>Assign to</span>
+                <select
+                  value={ticketForm.assignedTo}
+                  onChange={(event) => setTicketForm((current) => ({ ...current, assignedTo: event.target.value }))}
+                >
+                  <option value="">Unassigned</option>
+                  {assignees.map((assignee) => (
+                    <option key={assignee.email} value={assignee.email}>
+                      {assignee.email === email ? `${assignee.email} (you)` : assignee.email}
+                    </option>
+                  ))}
+                </select>
+              </label>
             </div>
-            <p className="hrops-ticket-form-help">Visible to admins with HROps access. Reminders are sent to the ticket creator.</p>
+            <p className="hrops-ticket-form-help">Visible to the creator, assignee, and their managers. Due-date reminders go to the creator and assignee.</p>
             <div className="hrops-ticket-form-actions">
               <button className="btn ghost" type="button" onClick={cancelEdit} disabled={busy}>Cancel</button>
               <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Saving…' : ticketForm.id ? 'Save changes' : 'Create ticket'}</button>

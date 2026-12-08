@@ -109,7 +109,7 @@ export async function GET() {
   const auth = await authorize();
   if (auth.error) return auth.error;
   const [admins, modules, moduleAccess, audit, counts, storage, capacity] = await Promise.all([
-    sql`select email, role, created_at, created_by, password_hash is not null as has_password, must_change_password from admin_users order by role desc, email`,
+    sql`select email, role, created_at, created_by, manager_email, password_hash is not null as has_password, must_change_password from admin_users order by role desc, email`,
     sql`select key, enabled, updated_at, updated_by from workspace_modules order by key`,
     sql`select admin_email, module_key from admin_module_access where enabled = true`,
     sql`select id, actor_email, action, target, details, created_at from admin_audit_log order by created_at desc limit 100`,
@@ -168,6 +168,62 @@ export async function PATCH(req) {
   const auth = await authorize();
   if (auth.error) return auth.error;
   const body = await req.json().catch(() => null);
+  if (body && Object.hasOwn(body, 'managerEmail')) {
+    const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const managerEmail = body.managerEmail === null || body.managerEmail === ''
+      ? null
+      : typeof body.managerEmail === 'string' ? body.managerEmail.trim().toLowerCase() : undefined;
+    if (!EMAIL.test(email) || email.length > 254) return bad('Choose a valid admin email address.');
+    if (managerEmail === undefined || (managerEmail && (!EMAIL.test(managerEmail) || managerEmail.length > 254))) {
+      return bad('Choose a valid HROps manager.');
+    }
+
+    const target = await sql`select role from admin_users where email = ${email}`;
+    if (!target.length || target[0].role !== 'admin') return bad('Admin not found or cannot be changed.', 404);
+    if (managerEmail) {
+      const managers = await sql`
+        SELECT 1
+        FROM admin_users manager
+        WHERE manager.email = ${managerEmail}
+          AND (
+            manager.role = 'superadmin'
+            OR (
+              manager.role = 'admin'
+              AND EXISTS (
+                SELECT 1
+                FROM admin_module_access access
+                JOIN workspace_modules module ON module.key = access.module_key
+                WHERE access.admin_email = manager.email
+                  AND access.module_key = 'hrops'
+                  AND access.enabled = true
+              )
+            )
+          )
+      `;
+      if (!managers.length) return bad('Managers must have HROps access.', 400);
+      const cycle = await sql`
+        WITH RECURSIVE manager_chain(email, manager_email) AS (
+          SELECT email, manager_email FROM admin_users WHERE email = ${managerEmail}
+          UNION
+          SELECT parent.email, parent.manager_email
+          FROM admin_users parent
+          JOIN manager_chain child ON parent.email = child.manager_email
+        )
+        SELECT 1 FROM manager_chain WHERE email = ${email}
+      `;
+      if (cycle.length) return bad('An admin cannot report to themselves or to one of their reports.', 400);
+    }
+
+    const rows = await sql`
+      UPDATE admin_users
+      SET manager_email = ${managerEmail}
+      WHERE email = ${email}
+      RETURNING email, manager_email
+    `;
+    await logAdminAction(auth.admin.email, 'admin.manager_updated', email, { managerEmail });
+    return Response.json(rows[0]);
+  }
+
   if (Array.isArray(body?.modules)) {
     const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : '';
     const modules = body.modules;
@@ -178,6 +234,10 @@ export async function PATCH(req) {
     }
     const target = await sql`select role from admin_users where email = ${email}`;
     if (!target.length || target[0].role !== 'admin') return bad('Admin not found or cannot be changed.', 404);
+    if (!modules.includes('hrops')) {
+      const reports = await sql`select 1 from admin_users where manager_email = ${email} limit 1`;
+      if (reports.length) return bad('Reassign their reports before removing HROps access.', 409);
+    }
 
     await sql`
       update admin_module_access
