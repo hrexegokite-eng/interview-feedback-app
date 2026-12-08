@@ -59,16 +59,26 @@ function LoginForm() {
   const [googleStatus, setGoogleStatus] = useState(null);
   const [showDevGoogle, setShowDevGoogle] = useState(false);
   const [googleEmail, setGoogleEmail] = useState('hrops@gokitetours.com');
+  const [passwordEmail, setPasswordEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [passwordBusy, setPasswordBusy] = useState(false);
 
   useEffect(() => {
     const errorParam = searchParams.get('error');
     if (errorParam) setErr(errorParam);
 
+    fetch('/api/auth/me')
+      .then((response) => response.ok ? response.json() : null)
+      .then((user) => {
+        if (user?.mustChangePassword) router.replace('/change-password');
+      })
+      .catch(() => {});
+
     fetch('/api/auth/google/status')
       .then((r) => r.json())
       .then(setGoogleStatus)
       .catch(() => {});
-  }, [searchParams]);
+  }, [router, searchParams]);
 
   async function handleGoogleClick() {
     setErr('');
@@ -80,6 +90,25 @@ function LoginForm() {
       }, soundPlayed ? 600 : 0);
     } else {
       setShowDevGoogle(true);
+    }
+  }
+
+  async function handlePasswordLogin(event) {
+    event.preventDefault();
+    setErr('');
+    setPasswordBusy(true);
+    try {
+      const response = await fetch('/api/auth/password/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: passwordEmail, password }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || 'Sign in failed.');
+      router.replace(result.mustChangePassword ? '/change-password' : '/portal');
+    } catch (error) {
+      setErr(error.message || 'Sign in failed.');
+      setPasswordBusy(false);
     }
   }
 
@@ -153,9 +182,39 @@ function LoginForm() {
               )}
             </button>
 
+            <div className="login-divider"><span>or sign in with your account</span></div>
+
+            <form className="login-password-form" onSubmit={handlePasswordLogin}>
+              <label>
+                Email address
+                <input
+                  type="email"
+                  autoComplete="username"
+                  required
+                  value={passwordEmail}
+                  onChange={(event) => setPasswordEmail(event.target.value)}
+                  placeholder="name@company.com"
+                />
+              </label>
+              <label>
+                Password
+                <input
+                  type="password"
+                  autoComplete="current-password"
+                  required
+                  value={password}
+                  onChange={(event) => setPassword(event.target.value)}
+                  placeholder="Enter your password"
+                />
+              </label>
+              <button type="submit" className="btn primary full" disabled={passwordBusy}>
+                {passwordBusy ? <><span className="btn-spinner" aria-hidden="true" />Signing in…</> : 'Sign in'}
+              </button>
+            </form>
+
             <div className="login-assurance">
               <Icon n="lock" s={14} />
-              <span>Secure sign-in with Google</span>
+              <span>Only authorized workspace accounts can sign in</span>
             </div>
 
             {err && <p className="err shake login-error" role="alert">{err}</p>}

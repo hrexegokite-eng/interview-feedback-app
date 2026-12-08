@@ -29,6 +29,8 @@ export default function SuperAdmin() {
   const [me, setMe] = useState(null);
   const [data, setData] = useState(null);
   const [email, setEmail] = useState('');
+  const [customEmail, setCustomEmail] = useState('');
+  const [temporaryPassword, setTemporaryPassword] = useState('');
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -67,7 +69,31 @@ export default function SuperAdmin() {
     try {
       await api('/api/super-admin', { method: 'POST', body: { email } });
       setEmail('');
-      setMessage('Admin access granted.');
+      setMessage('Google sign-in enabled for this email.');
+      await load();
+    } catch (actionError) {
+      setError(actionError.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function createPasswordUser(event) {
+    event.preventDefault();
+    const existingAccount = data?.admins.find((account) => account.email === customEmail.trim().toLowerCase());
+    if (existingAccount?.has_password
+      && !window.confirm(`Reset the password for ${existingAccount.email}? They will need to change it at their next sign-in.`)) return;
+    setBusy(true);
+    setError('');
+    setMessage('');
+    try {
+      await api('/api/super-admin/users', {
+        method: 'POST',
+        body: { email: customEmail, password: temporaryPassword },
+      });
+      setCustomEmail('');
+      setTemporaryPassword('');
+      setMessage(`Password login set for ${customEmail}. Give the user the temporary password; they must change it at first sign-in.`);
       await load();
     } catch (actionError) {
       setError(actionError.message);
@@ -256,11 +282,26 @@ export default function SuperAdmin() {
         <div className="split">
           <section className="card">
             <h2>Admin access</h2>
-            <p className="sm mut">Only listed accounts can sign in. Allocate workspace modules to each admin below.</p>
-            <form onSubmit={addAdmin} style={{ display: 'flex', gap: 8, margin: '16px 0' }}>
-              <input aria-label="Admin email address" type="email" required maxLength={254} placeholder="name@company.com" value={email} onChange={(event) => setEmail(event.target.value)} style={{ flex: 1, minWidth: 0 }} />
-              <button className="btn primary" type="submit" disabled={busy}>Add admin</button>
-            </form>
+            <p className="sm mut">Allow Google accounts or create email-and-password users. Allocate modules to each account below.</p>
+            <div className="super-admin-account-forms">
+              <form className="super-admin-account-form" onSubmit={addAdmin}>
+                <h3>Allow Google sign-in</h3>
+                <p className="sm mut">The user must have a Google account with this email.</p>
+                <div className="super-admin-account-fields">
+                  <input aria-label="Google account email address" type="email" required maxLength={254} placeholder="name@company.com" value={email} onChange={(event) => setEmail(event.target.value)} />
+                  <button className="btn ghost" type="submit" disabled={busy}>Add email</button>
+                </div>
+              </form>
+              <form className="super-admin-account-form" onSubmit={createPasswordUser}>
+                <h3>Create password login</h3>
+                <p className="sm mut">Set an email ID and temporary password. Users must change it at first sign-in; existing password logins will be reset.</p>
+                <div className="super-admin-account-fields">
+                  <input aria-label="Custom user email address" type="email" required maxLength={254} placeholder="user@company.com" value={customEmail} onChange={(event) => setCustomEmail(event.target.value)} />
+                  <input aria-label="Temporary password" type="password" autoComplete="new-password" required minLength={12} maxLength={128} placeholder="Temporary password (12+ characters)" value={temporaryPassword} onChange={(event) => setTemporaryPassword(event.target.value)} />
+                  <button className="btn primary" type="submit" disabled={busy}>Create user</button>
+                </div>
+              </form>
+            </div>
             <div>
               {data?.admins.map((admin) => (
                 <div key={admin.email}>
@@ -268,7 +309,12 @@ export default function SuperAdmin() {
                     <Av name={admin.email} small />
                     <div className="grow">
                       <b>{admin.email}</b>
-                      <div className="sm mut">{admin.role === 'superadmin' ? 'Super admin' : 'Admin'} · Added {fmt(admin.created_at)}</div>
+                      <div className="sm mut">
+                        {admin.role === 'superadmin' ? 'Super admin' : 'Admin'}
+                        {admin.role !== 'superadmin' && ` · ${admin.has_password ? 'Email + password' : 'Google sign-in'}`}
+                        {admin.must_change_password ? ' · Temporary password change required' : ''}
+                        {' · Added '}{fmt(admin.created_at)}
+                      </div>
                     </div>
                     {admin.role === 'admin' && (
                       <button

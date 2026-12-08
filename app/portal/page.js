@@ -13,6 +13,10 @@ export default function Portal() {
   useEffect(() => {
     api('/api/auth/me')
       .then((data) => {
+        if (data.mustChangePassword) {
+          router.replace('/change-password');
+          return;
+        }
         setMe(data);
         return api('/api/workspace-modules').then((items) => {
           setModules(Object.fromEntries(items.map((item) => [item.key, item.enabled])));

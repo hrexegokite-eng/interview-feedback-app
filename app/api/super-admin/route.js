@@ -109,7 +109,7 @@ export async function GET() {
   const auth = await authorize();
   if (auth.error) return auth.error;
   const [admins, modules, moduleAccess, audit, counts, storage, capacity] = await Promise.all([
-    sql`select email, role, created_at, created_by from admin_users order by role desc, email`,
+    sql`select email, role, created_at, created_by, password_hash is not null as has_password, must_change_password from admin_users order by role desc, email`,
     sql`select key, enabled, updated_at, updated_by from workspace_modules order by key`,
     sql`select admin_email, module_key from admin_module_access where enabled = true`,
     sql`select id, actor_email, action, target, details, created_at from admin_audit_log order by created_at desc limit 100`,

@@ -1889,6 +1889,14 @@ input:focus, textarea:focus, select:focus {
 }
 
 .login-content .btn.google:disabled { cursor: progress; opacity: .75; }
+.login-divider { display: flex; align-items: center; gap: 12px; margin: 18px 0 14px; color: #7e96a4; font-size: 10px; white-space: nowrap; }
+.login-divider::before,
+.login-divider::after { height: 1px; flex: 1; background: rgba(154, 187, 205, .14); content: ''; }
+.login-password-form { display: grid; gap: 11px; }
+.login-password-form label { display: grid; gap: 6px; color: #a9bdc8; font-size: 11px; font-weight: 600; }
+.login-password-form input { min-height: 43px; padding: 9px 11px; border-color: #26384a; background: rgba(7, 18, 28, .62); color: #eef6fa; font-size: 13px; }
+.login-password-form input:focus { border-color: #4a93aa; background: #0b1824; box-shadow: 0 0 0 3px rgba(74, 147, 170, .16); }
+.login-password-form .btn { min-height: 44px; margin-top: 2px; }
 
 .login-assurance {
   display: flex;
@@ -2168,6 +2176,8 @@ a:focus-visible,
 @media (max-width: 720px) {
   .dashboard-hero { align-items: flex-start; flex-direction: column; min-height: 0; gap: 22px; padding: 24px 20px; }
   .dashboard-hero-action { width: 100%; justify-items: stretch; grid-template-columns: 1fr auto; align-items: center; }
+  .super-admin-account-form:first-child .super-admin-account-fields { grid-template-columns: 1fr; }
+  .super-admin-account-form:first-child .super-admin-account-fields .btn { width: 100%; }
   .dashboard-live { grid-row: 1; }
   .dashboard-hero-action .btn { grid-row: 1; grid-column: 2; padding-inline: 12px; font-size: 12px; }
   .dashboard-filters { align-items: center; }
@@ -2596,6 +2606,13 @@ textarea { min-height: 120px; }
 .super-admin-heading h1 { font-size: clamp(23px, 2.4vw, 28px); }
 .super-admin-heading p { max-width: 68ch; }
 .super-admin-heading > .btn { flex: none; }
+.super-admin-account-forms { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 16px 0; }
+.super-admin-account-form { display: grid; align-content: start; gap: 8px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--soft) 55%, transparent); }
+.super-admin-account-form h3 { margin: 0; font-size: 13px; }
+.super-admin-account-form > p { min-height: 34px; margin: 0 0 3px; line-height: 1.45; }
+.super-admin-account-fields { display: grid; gap: 8px; }
+.super-admin-account-form:first-child .super-admin-account-fields { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+.super-admin-account-fields input { min-width: 0; }
 
 .database-storage { margin-top: 16px; }
 .storage-metrics {
@@ -3050,6 +3067,12 @@ textarea { min-height: 120px; }
   border-color: rgba(8,127,117,.35);
   box-shadow: 0 10px 24px rgba(56,78,84,.14);
 }
+:root[data-theme="light"] .login-divider { color: var(--mut); }
+:root[data-theme="light"] .login-divider::before,
+:root[data-theme="light"] .login-divider::after { background: var(--line); }
+:root[data-theme="light"] .login-password-form label { color: var(--ink2); }
+:root[data-theme="light"] .login-password-form input { border-color: var(--line); background: #fff; color: var(--ink); }
+:root[data-theme="light"] .login-password-form input:focus { border-color: var(--acc); background: #fff; box-shadow: 0 0 0 3px var(--accb); }
 
 :root[data-theme="light"] .feedback-submit-dock {
   background: rgba(248,251,251,.94);
