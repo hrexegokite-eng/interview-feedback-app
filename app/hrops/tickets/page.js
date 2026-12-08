@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon, LoadingState, Logo, api } from '@/components/ui';
 import HropsTicketReminders from '@/components/hrops-ticket-reminders';
@@ -24,13 +24,20 @@ function dateLabel(value) {
   return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
+function ticketKey(ticket) {
+  return `HR-${ticket.id.slice(0, 8).toUpperCase()}`;
+}
+
 export default function HropsTicketsPage() {
   const router = useRouter();
+  const dialogRef = useRef(null);
   const [loading, setLoading] = useState(true);
   const [email, setEmail] = useState('');
   const [tickets, setTickets] = useState([]);
   const [ticketForm, setTicketForm] = useState(emptyTicket);
-  const [filter, setFilter] = useState('active');
+  const [filter, setFilter] = useState('all');
+  const [search, setSearch] = useState('');
+  const [dialogOpen, setDialogOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -61,12 +68,41 @@ export default function HropsTicketsPage() {
       });
   }, [router]);
 
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    if (dialogOpen && !dialog.open) dialog.showModal();
+    else if (!dialogOpen && dialog.open) dialog.close();
+  }, [dialogOpen]);
+
+  const stats = useMemo(() => {
+    const today = todayKey();
+    const active = tickets.filter((ticket) => ticket.status !== 'completed');
+    return {
+      open: tickets.filter((ticket) => ticket.status === 'open').length,
+      progress: tickets.filter((ticket) => ticket.status === 'in_progress').length,
+      due: active.filter((ticket) => String(ticket.due_date).slice(0, 10) <= today).length,
+      completed: tickets.filter((ticket) => ticket.status === 'completed').length,
+    };
+  }, [tickets]);
+
   const visibleTickets = useMemo(() => tickets.filter((ticket) => {
-    if (filter === 'mine') return ticket.created_by === email;
-    if (filter === 'active') return ticket.status !== 'completed';
-    if (filter === 'due') return ticket.status !== 'completed' && String(ticket.due_date).slice(0, 10) <= todayKey();
-    return ticket.status === filter;
-  }), [tickets, filter, email]);
+    const matchesFilter = filter === 'all'
+      || (filter === 'mine' && ticket.created_by === email)
+      || (filter === 'due' && ticket.status !== 'completed' && String(ticket.due_date).slice(0, 10) <= todayKey())
+      || ticket.status === filter;
+    const query = search.trim().toLowerCase();
+    const matchesSearch = !query || [ticket.title, ticket.description, ticket.created_by, ticketKey(ticket)]
+      .some((value) => String(value || '').toLowerCase().includes(query));
+    return matchesFilter && matchesSearch;
+  }), [tickets, filter, email, search]);
+
+  function createTicket() {
+    setTicketForm(emptyTicket());
+    setError('');
+    setNotice('');
+    setDialogOpen(true);
+  }
 
   function editTicket(ticket) {
     setTicketForm({
@@ -79,6 +115,7 @@ export default function HropsTicketsPage() {
     });
     setError('');
     setNotice('');
+    setDialogOpen(true);
   }
 
   async function saveTicket(event) {
@@ -94,6 +131,7 @@ export default function HropsTicketsPage() {
       setTickets((current) => ticketForm.id
         ? current.map((ticket) => ticket.id === saved.id ? saved : ticket)
         : [...current, saved]);
+      setDialogOpen(false);
       setTicketForm(emptyTicket());
       setNotice(ticketForm.id ? 'Ticket updated.' : 'Ticket created.');
     } catch (requestError) {
@@ -128,6 +166,7 @@ export default function HropsTicketsPage() {
   }
 
   function cancelEdit() {
+    setDialogOpen(false);
     setTicketForm(emptyTicket());
     setError('');
     setNotice('');
@@ -153,120 +192,166 @@ export default function HropsTicketsPage() {
           </div>
         </div>
 
-        <header className="hrops-heading">
+        <header className="hrops-ticket-page-heading">
           <div>
-            <h1>HR Ops Tickets</h1>
-            <p className="sm mut">Create follow-ups for yourself, share progress with HROps, and adjust due dates when plans change.</p>
+            <div className="hrops-ticket-breadcrumb"><button type="button" onClick={() => router.push('/hrops')}>HROps</button><span>/</span><span>Tickets</span></div>
+            <h1>HR Ops tickets</h1>
+            <p>Keep follow-ups organized, visible, and moving forward.</p>
           </div>
+          <button className="btn primary hrops-ticket-create" type="button" onClick={createTicket}>
+            <Icon n="plus" s={16} />Create ticket
+          </button>
         </header>
 
         <HropsTicketReminders />
-        {error && <p className="err" role="alert">{error}</p>}
+        {error && !dialogOpen && <p className="err" role="alert">{error}</p>}
         {notice && <p className="hrops-ticket-notice" role="status">{notice}</p>}
 
-        <div className="hrops-ticket-layout">
-          <form className="card hrops-ticket-form" onSubmit={saveTicket}>
-            <h2>{ticketForm.id ? 'Edit ticket' : 'Create a ticket'}</h2>
+        <section className="hrops-ticket-stats" aria-label="Ticket summary">
+          <button type="button" className={`card hrops-ticket-stat${filter === 'open' ? ' selected' : ''}`} onClick={() => setFilter('open')}>
+            <span className="hrops-ticket-stat-icon open"><Icon n="file" s={17} /></span>
+            <span><strong>{stats.open}</strong><small>Open</small></span>
+          </button>
+          <button type="button" className={`card hrops-ticket-stat${filter === 'in_progress' ? ' selected' : ''}`} onClick={() => setFilter('in_progress')}>
+            <span className="hrops-ticket-stat-icon progress"><Icon n="cal" s={17} /></span>
+            <span><strong>{stats.progress}</strong><small>In progress</small></span>
+          </button>
+          <button type="button" className={`card hrops-ticket-stat${filter === 'due' ? ' selected' : ''}`} onClick={() => setFilter('due')}>
+            <span className="hrops-ticket-stat-icon due"><Icon n="check" s={17} /></span>
+            <span><strong>{stats.due}</strong><small>Due / overdue</small></span>
+          </button>
+          <button type="button" className={`card hrops-ticket-stat${filter === 'completed' ? ' selected' : ''}`} onClick={() => setFilter('completed')}>
+            <span className="hrops-ticket-stat-icon completed"><Icon n="check" s={17} /></span>
+            <span><strong>{stats.completed}</strong><small>Completed</small></span>
+          </button>
+        </section>
+
+        <section className="hrops-ticket-board" aria-label="Ticket board">
+          <div className="hrops-ticket-board-heading">
+            <div>
+              <h2>Tickets</h2>
+              <p>{visibleTickets.length} {visibleTickets.length === 1 ? 'ticket' : 'tickets'} shown</p>
+            </div>
+            <label className="hrops-ticket-search">
+              <Icon n="search" s={16} />
+              <input aria-label="Search tickets" type="search" placeholder="Search tickets…" value={search} onChange={(event) => setSearch(event.target.value)} />
+            </label>
+          </div>
+          <div className="hrops-ticket-filters" role="group" aria-label="Filter tickets">
+            {[
+              ['all', 'All tickets'],
+              ['mine', 'Created by me'],
+              ['open', 'Open'],
+              ['in_progress', 'In progress'],
+              ['due', 'Due / overdue'],
+              ['completed', 'Completed'],
+            ].map(([value, label]) => (
+              <button key={value} type="button" className={filter === value ? 'active' : ''} aria-pressed={filter === value} onClick={() => setFilter(value)}>
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div className="hrops-ticket-table" role="list" aria-label="Ticket results">
+            <div className="hrops-ticket-table-head" aria-hidden="true">
+              <span>Ticket</span><span>Created by</span><span>Priority</span><span>Due date</span><span>Status</span><span />
+            </div>
+            {visibleTickets.length === 0
+              ? <div className="hrops-ticket-empty">
+                <span className="hrops-ticket-empty-icon"><Icon n="inbox" s={23} /></span>
+                <strong>{tickets.length ? 'No matching tickets' : 'Your ticket list is empty'}</strong>
+                <span>{tickets.length ? 'Try another filter or search term.' : 'Create your first ticket to keep a follow-up on track.'}</span>
+                {!tickets.length && <button className="btn primary" type="button" onClick={createTicket}>Create ticket</button>}
+              </div>
+              : visibleTickets.map((ticket) => {
+                const dueDate = String(ticket.due_date).slice(0, 10);
+                const overdue = ticket.status !== 'completed' && dueDate < todayKey();
+                return (
+                  <article className="hrops-ticket-row" role="listitem" key={ticket.id}>
+                    <div className="hrops-ticket-primary">
+                      <span className="hrops-ticket-key">{ticketKey(ticket)}</span>
+                      <strong>{ticket.title}</strong>
+                      {ticket.description && <span className="hrops-ticket-summary">{ticket.description}</span>}
+                    </div>
+                    <span className="hrops-ticket-owner" data-label="Created by">{ticket.created_by === email ? 'You' : ticket.created_by || 'Former admin'}</span>
+                    <span className={`hrops-ticket-priority ${ticket.priority}`} data-label="Priority"><i />{PRIORITY_LABELS[ticket.priority]}</span>
+                    <span className={`hrops-ticket-due${overdue ? ' overdue' : ''}`} data-label="Due date">
+                      {overdue && <b>Overdue · </b>}{dateLabel(dueDate)}
+                    </span>
+                    <span data-label="Status"><span className={`hrops-ticket-status ${ticket.status}`}><i />{STATUS_LABELS[ticket.status]}</span></span>
+                    <div className="hrops-ticket-actions">
+                      <button type="button" className="hrops-ticket-action" aria-label={`Edit ${ticket.title}`} disabled={busy} onClick={() => editTicket(ticket)}>Edit</button>
+                      {ticket.status !== 'completed' && <button type="button" className="hrops-ticket-done" disabled={busy} onClick={() => markComplete(ticket)}>Complete</button>}
+                    </div>
+                  </article>
+                );
+              })}
+          </div>
+        </section>
+
+        <dialog
+          className="hrops-ticket-dialog"
+          ref={dialogRef}
+          aria-labelledby="hrops-ticket-dialog-title"
+          onClose={() => setDialogOpen(false)}
+        >
+          <form className="hrops-ticket-form" onSubmit={saveTicket}>
+            <div className="hrops-ticket-dialog-heading">
+              <div>
+                <span>{ticketForm.id ? `Editing ${ticketKey(ticketForm)}` : 'NEW TICKET'}</span>
+                <h2 id="hrops-ticket-dialog-title">{ticketForm.id ? 'Update ticket' : 'Create a ticket'}</h2>
+              </div>
+              <button className="hrops-ticket-dialog-close" type="button" aria-label="Close dialog" onClick={cancelEdit}>×</button>
+            </div>
+            {error && <p className="err" role="alert">{error}</p>}
             <label>
-              Title
+              <span>Subject</span>
               <input
+                autoFocus
                 required
                 maxLength={160}
                 value={ticketForm.title}
                 onChange={(event) => setTicketForm((current) => ({ ...current, title: event.target.value }))}
-                placeholder="e.g. Follow up on an employee document"
+                placeholder="Summarize what needs to be done"
               />
             </label>
             <label>
-              Details
+              <span>Description <small>Optional</small></span>
               <textarea
                 rows={4}
                 maxLength={4000}
                 value={ticketForm.description}
                 onChange={(event) => setTicketForm((current) => ({ ...current, description: event.target.value }))}
-                placeholder="Add notes or the next action"
+                placeholder="Add context, notes, or the next action"
               />
             </label>
             <div className="hrops-ticket-fields">
               <label>
-                Due date
-                <input
-                  type="date"
-                  required
-                  value={ticketForm.dueDate}
-                  onChange={(event) => setTicketForm((current) => ({ ...current, dueDate: event.target.value }))}
-                />
+                <span>Due date</span>
+                <input type="date" required value={ticketForm.dueDate} onChange={(event) => setTicketForm((current) => ({ ...current, dueDate: event.target.value }))} />
               </label>
               <label>
-                Priority
+                <span>Priority</span>
                 <select value={ticketForm.priority} onChange={(event) => setTicketForm((current) => ({ ...current, priority: event.target.value }))}>
                   {Object.entries(PRIORITY_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
                 </select>
               </label>
               {ticketForm.id && (
                 <label>
-                  Status
+                  <span>Status</span>
                   <select value={ticketForm.status} onChange={(event) => setTicketForm((current) => ({ ...current, status: event.target.value }))}>
                     {Object.entries(STATUS_LABELS).map(([value, label]) => <option value={value} key={value}>{label}</option>)}
                   </select>
                 </label>
               )}
             </div>
+            <p className="hrops-ticket-form-help">Visible to admins with HROps access. Reminders are sent to the ticket creator.</p>
             <div className="hrops-ticket-form-actions">
+              <button className="btn ghost" type="button" onClick={cancelEdit} disabled={busy}>Cancel</button>
               <button className="btn primary" type="submit" disabled={busy}>{busy ? 'Saving…' : ticketForm.id ? 'Save changes' : 'Create ticket'}</button>
-              {ticketForm.id && <button className="btn ghost" type="button" onClick={cancelEdit} disabled={busy}>Cancel</button>}
             </div>
-            <p className="sm mut">Tickets are visible to admins with HROps access. Reminders go to the ticket creator.</p>
           </form>
-
-          <section className="hrops-ticket-list" aria-label="Tickets">
-            <div className="hrops-ticket-list-heading">
-              <div>
-                <h2>Track tickets</h2>
-                <p className="sm mut">{visibleTickets.length} {visibleTickets.length === 1 ? 'ticket' : 'tickets'}</p>
-              </div>
-              <label className="hrops-ticket-filter">
-                <select aria-label="Filter tickets" value={filter} onChange={(event) => setFilter(event.target.value)}>
-                  <option value="active">Active</option>
-                  <option value="mine">Created by me</option>
-                  <option value="due">Due or overdue</option>
-                  <option value="open">Open</option>
-                  <option value="in_progress">In progress</option>
-                  <option value="completed">Completed</option>
-                </select>
-              </label>
-            </div>
-
-            {visibleTickets.length === 0
-              ? <div className="card hrops-ticket-empty"><strong>No tickets here</strong><span className="sm mut">Create a ticket or choose a different filter.</span></div>
-              : <div className="hrops-ticket-cards">
-                {visibleTickets.map((ticket) => {
-                  const dueDate = String(ticket.due_date).slice(0, 10);
-                  const overdue = ticket.status !== 'completed' && dueDate < todayKey();
-                  return (
-                    <article className="card hrops-ticket-card" key={ticket.id}>
-                      <div className="hrops-ticket-card-top">
-                        <div>
-                          <h3>{ticket.title}</h3>
-                          <p className="sm mut">{ticket.created_by === email ? 'Created by you' : `Created by ${ticket.created_by || 'a former admin'}`}</p>
-                        </div>
-                        <span className={`hrops-ticket-status ${ticket.status}`}>{STATUS_LABELS[ticket.status]}</span>
-                      </div>
-                      {ticket.description && <p className="hrops-ticket-description">{ticket.description}</p>}
-                      <div className="hrops-ticket-meta">
-                        <span className={`hrops-ticket-due${overdue ? ' overdue' : ''}`}>{overdue ? 'Overdue' : 'Due'} · {dateLabel(dueDate)}</span>
-                        <span className={`hrops-ticket-priority ${ticket.priority}`}>{PRIORITY_LABELS[ticket.priority]} priority</span>
-                      </div>
-                      <div className="hrops-ticket-card-actions">
-                        <button className="btn ghost" type="button" disabled={busy} onClick={() => editTicket(ticket)}>Edit</button>
-                        {ticket.status !== 'completed' && <button className="btn primary" type="button" disabled={busy} onClick={() => markComplete(ticket)}>Mark complete</button>}
-                      </div>
-                    </article>
-                  );
-                })}
-              </div>}
-          </section>
-        </div>
+        </dialog>
       </div>
     </div>
   );
