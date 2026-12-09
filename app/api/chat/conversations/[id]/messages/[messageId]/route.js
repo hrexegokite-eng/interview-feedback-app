@@ -54,7 +54,11 @@ export async function DELETE(_request, { params }) {
       WHERE id = ${context.messageId}::uuid
         AND conversation_id = ${context.conversation.id}
         AND sender_email = ${admin.email}
-      RETURNING conversation_id
+      RETURNING conversation_id, attachment_id
+    ), deleted_attachment AS (
+      DELETE FROM chat_attachments
+      WHERE id IN (SELECT attachment_id FROM removed WHERE attachment_id IS NOT NULL)
+      RETURNING id
     ), updated_conversation AS (
       UPDATE chat_conversations conversation
       SET updated_at = COALESCE(

@@ -58,7 +58,7 @@ export async function GET() {
     `,
   ]);
 
-  return Response.json({ users, conversations });
+  return Response.json({ email: admin.email, users, conversations });
 }
 
 export async function POST(request) {

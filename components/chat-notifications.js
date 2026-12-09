@@ -74,7 +74,7 @@ export default function ChatNotifications() {
 
     if (supportsNotifications) setPermission(Notification.permission);
     refresh();
-    timer = window.setInterval(refresh, 6000);
+    timer = window.setInterval(refresh, 2000);
     window.addEventListener('focus', refresh);
     document.addEventListener('visibilitychange', refresh);
     return () => {
