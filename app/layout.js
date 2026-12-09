@@ -1,6 +1,7 @@
 import './globals.css';
 import ThemeToggle from '@/components/ThemeToggle';
 import HropsAssignmentNotifications from '@/components/hrops-assignment-notifications';
+import ChatNotifications from '@/components/chat-notifications';
 
 export const metadata = {
   title: 'Go Kite · Interview Feedback',
@@ -36,6 +37,7 @@ export default function RootLayout({ children }) {
         {children}
         <ThemeToggle />
         <HropsAssignmentNotifications />
+        <ChatNotifications />
       </body>
     </html>
   );

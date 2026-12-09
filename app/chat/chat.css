@@ -24,12 +24,20 @@
 .chat-header h2 { font-size: 15px; text-transform: capitalize; }
 .chat-header p { margin-top: 4px; }
 .chat-messages { display: flex; flex: 1; flex-direction: column; gap: 10px; overflow-y: auto; padding: 22px clamp(14px, 4vw, 42px); }
+.chat-messages > div:first-child { flex: none; }
 .chat-message-row { display: flex; justify-content: flex-start; }
 .chat-message-row.mine { justify-content: flex-end; }
 .chat-message { max-width: min(78%, 560px); padding: 10px 13px 7px; border: 1px solid var(--line); border-radius: 15px 15px 15px 4px; background: color-mix(in srgb, var(--card) 90%, var(--bg2)); overflow-wrap: anywhere; }
 .chat-message-row.mine .chat-message { border-color: color-mix(in srgb, var(--acc) 35%, transparent); border-radius: 15px 15px 4px 15px; background: color-mix(in srgb, var(--accb) 75%, var(--card)); }
 .chat-message p { white-space: pre-wrap; font-size: 13.5px; line-height: 1.5; }
-.chat-message time { display: block; margin-top: 4px; color: var(--mut); font-size: 10.5px; text-align: right; }
+.chat-message-meta { display: flex; justify-content: flex-end; gap: 7px; margin-top: 4px; color: var(--mut); font-size: 10.5px; }
+.chat-message-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 5px; }
+.chat-message-action { padding: 2px 3px; background: transparent; color: var(--mut); font-size: 11px; }
+.chat-message-action:hover, .chat-message-action:focus-visible { color: var(--acc); text-decoration: underline; }
+.chat-message-action.delete:hover, .chat-message-action.delete:focus-visible { color: var(--no); }
+.chat-message-action.save { color: var(--acc); font-weight: 650; }
+.chat-edit-form { display: grid; gap: 7px; }
+.chat-edit-form textarea { width: min(100%, 440px); min-width: 220px; resize: vertical; padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: color-mix(in srgb, var(--bg) 84%, var(--card)); color: var(--ink); font: inherit; font-size: 13px; }
 .chat-empty, .chat-welcome { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 28px; color: var(--mut); text-align: center; }
 .chat-empty h2, .chat-welcome h2 { color: var(--ink); font-size: 17px; }
 .chat-empty p, .chat-welcome p { max-width: 300px; font-size: 13px; line-height: 1.5; }

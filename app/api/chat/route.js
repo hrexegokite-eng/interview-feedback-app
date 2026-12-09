@@ -20,6 +20,7 @@ export async function GET() {
         other.email AS participant_email,
         latest.body AS last_message,
         latest.created_at AS last_message_at,
+        unread.latest_body AS last_unread_message,
         COALESCE(unread.count, 0)::int AS unread_count
       FROM chat_conversations conversation
       JOIN admin_users other
@@ -36,7 +37,9 @@ export async function GET() {
         LIMIT 1
       ) latest ON true
       LEFT JOIN LATERAL (
-        SELECT count(*) AS count
+        SELECT
+          count(*) AS count,
+          (array_agg(message.body ORDER BY message.created_at DESC, message.id DESC))[1] AS latest_body
         FROM chat_messages message
         WHERE message.conversation_id = conversation.id
           AND message.sender_email <> ${admin.email}
