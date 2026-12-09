@@ -71,7 +71,7 @@ export default function Portal() {
 
         <div className="portal-grid">
         {moduleError && <p className="err" role="alert">{moduleError}</p>}
-        <div
+        {modules['team-chat'] && <div
           role="button"
           tabIndex={0}
           onClick={() => router.push('/chat')}
@@ -114,7 +114,7 @@ export default function Portal() {
             <span style={{ fontSize: 12.5, fontWeight: 500, color: 'var(--mut)' }}>Direct messages</span>
             <span style={{ color: 'var(--acc)', fontWeight: 600 }}>Open Chat →</span>
           </div>
-        </div>
+        </div>}
         {/* Active Module: Interview Feedback */}
         {modules['interview-feedback'] && <div
           role="button"

@@ -1,5 +1,5 @@
-import { getAdmin, bad } from '@/lib/auth';
-import { isChatUuid } from '@/lib/chat';
+import { bad } from '@/lib/auth';
+import { getChatAdmin, isChatUuid } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -16,8 +16,8 @@ async function getCall(id, email) {
 }
 
 export async function GET(_request, { params }) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
   const { id } = await params;
   const call = await getCall(id, admin.email);
   if (!call) return bad('Call not found.', 404);
@@ -33,8 +33,8 @@ export async function GET(_request, { params }) {
 }
 
 export async function POST(request, { params }) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
   const { id } = await params;
   const call = await getCall(id, admin.email);
   if (!call || !['ringing', 'accepted'].includes(call.status)) return bad('Call is no longer active.', 404);

@@ -1,5 +1,5 @@
-import { getAdmin, bad } from '@/lib/auth';
-import { getChatConversation, isChatUuid } from '@/lib/chat';
+import { bad } from '@/lib/auth';
+import { getChatAdmin, getChatConversation, isChatUuid } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -12,8 +12,8 @@ async function getMessageContext(params, email) {
 }
 
 export async function PATCH(request, { params }) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   const context = await getMessageContext(params, admin.email);
   if (!context) return bad('Message not found.', 404);
@@ -42,8 +42,8 @@ export async function PATCH(request, { params }) {
 }
 
 export async function DELETE(_request, { params }) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   const context = await getMessageContext(params, admin.email);
   if (!context) return bad('Message not found.', 404);

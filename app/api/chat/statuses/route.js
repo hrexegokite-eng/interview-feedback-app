@@ -1,4 +1,5 @@
-import { getAdmin, bad } from '@/lib/auth';
+import { bad } from '@/lib/auth';
+import { getChatAdmin } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -6,8 +7,8 @@ const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
 export async function GET() {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   await sql`
     WITH expired AS (
@@ -30,8 +31,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   let formData;
   try {

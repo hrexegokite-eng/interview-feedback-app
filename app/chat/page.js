@@ -74,6 +74,7 @@ export default function ChatPage() {
       return true;
     } catch (loadError) {
       if (loadError.status === 401) router.replace('/login');
+      else if (loadError.status === 403) router.replace('/portal');
       else setError(loadError.message);
       return false;
     }
@@ -96,6 +97,7 @@ export default function ChatPage() {
       .catch((loadError) => {
         if (!active) return;
         if (loadError.status === 401) router.replace('/login');
+        else if (loadError.status === 403) router.replace('/portal');
         else setError(loadError.message);
       })
       .finally(() => {

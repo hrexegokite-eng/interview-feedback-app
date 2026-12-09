@@ -10,6 +10,7 @@ const MODULE_NAMES = {
   'exit-form': 'Exit Form',
   hrops: 'HROps',
   'employee-directory': 'Employee Directory',
+  'team-chat': 'Team Chat',
 };
 
 function formatStorage(bytes) {

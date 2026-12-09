@@ -1,12 +1,12 @@
-import { getAdmin, bad } from '@/lib/auth';
-import { getChatConversation } from '@/lib/chat';
+import { bad } from '@/lib/auth';
+import { getChatAdmin, getChatConversation } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   await sql`
     UPDATE chat_calls
@@ -33,8 +33,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   let payload;
   try {

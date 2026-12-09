@@ -1,11 +1,12 @@
 import { createHmac } from 'node:crypto';
-import { getAdmin, bad } from '@/lib/auth';
+import { bad } from '@/lib/auth';
+import { getChatAdmin } from '@/lib/chat';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   const iceServers = [];
   const stunUrls = (process.env.CHAT_STUN_URL || 'stun:stun.l.google.com:19302')

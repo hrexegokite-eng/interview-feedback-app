@@ -1,12 +1,12 @@
-import { getAdmin, bad } from '@/lib/auth';
-import { getChatConversation, isChatUuid } from '@/lib/chat';
+import { bad } from '@/lib/auth';
+import { getChatAdmin, getChatConversation, isChatUuid } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function POST(request, { params }) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
   const { id, messageId } = await params;
   const sourceConversation = await getChatConversation(id, admin.email);
   if (!sourceConversation || !isChatUuid(messageId)) return bad('Message not found.', 404);

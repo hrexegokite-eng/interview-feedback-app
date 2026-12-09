@@ -1,11 +1,12 @@
-import { getAdmin, bad } from '@/lib/auth';
+import { bad } from '@/lib/auth';
+import { getChatAdmin } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   const [users, conversations] = await Promise.all([
     sql`
@@ -62,8 +63,8 @@ export async function GET() {
 }
 
 export async function POST(request) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   let payload;
   try {

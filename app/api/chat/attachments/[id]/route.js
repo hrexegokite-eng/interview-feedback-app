@@ -1,12 +1,12 @@
-import { getAdmin, bad } from '@/lib/auth';
-import { isChatUuid } from '@/lib/chat';
+import { bad } from '@/lib/auth';
+import { getChatAdmin, isChatUuid } from '@/lib/chat';
 import { sql } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(_request, { params }) {
-  const admin = await getAdmin();
-  if (!admin) return bad('Unauthorized', 401);
+  const { admin, error: accessError } = await getChatAdmin();
+  if (accessError) return accessError;
 
   const { id } = await params;
   if (!isChatUuid(id)) return bad('Attachment not found.', 404);
