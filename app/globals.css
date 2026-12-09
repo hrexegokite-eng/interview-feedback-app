@@ -3174,39 +3174,26 @@ body:has(.login-wrap) .theme-toggle {
 .hrops-assignment-notification-close:disabled { cursor: wait; opacity: .55; }
 .hrops-assignment-notification-error { padding: 10px 12px; color: var(--no); font-size: 12px; }
 
-.chat-global-notifications {
-  position: fixed;
-  z-index: 10001;
-  top: max(16px, env(safe-area-inset-top, 16px));
-  left: max(16px, env(safe-area-inset-left, 16px));
-  display: grid;
-  width: min(390px, calc(100vw - 32px));
-  gap: 10px;
-  pointer-events: none;
-}
-
-.chat-global-notification,
-.chat-global-notification-error {
-  margin: 0;
-  border: 1px solid color-mix(in srgb, var(--acc) 35%, var(--line));
-  border-radius: 13px;
-  background: var(--card);
-  color: var(--ink);
-  box-shadow: var(--sh-lg);
-  pointer-events: auto;
-}
-
-.chat-global-notification { display: grid; grid-template-columns: minmax(0, 1fr) 30px; gap: 12px; padding: 15px; }
-.chat-global-notification-copy { display: grid; min-width: 0; gap: 5px; }
-.chat-global-notification-copy strong { color: var(--acc); font-size: 12px; }
-.chat-global-notification-copy span { overflow: hidden; font-size: 13px; text-overflow: ellipsis; white-space: nowrap; }
-.chat-global-notification-copy a { width: fit-content; color: var(--link); font-size: 11px; font-weight: 650; }
-.chat-global-notification-close { width: 30px; height: 30px; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--mut); font-size: 21px; line-height: 1; cursor: pointer; }
-.chat-global-notification-error { padding: 10px 12px; color: var(--no); font-size: 12px; }
-.chat-desktop-alerts { position: fixed; z-index: 10000; bottom: max(20px, env(safe-area-inset-bottom, 20px)); left: max(18px, env(safe-area-inset-left, 18px)); }
-.chat-desktop-alerts button { padding: 9px 13px; border: 1px solid color-mix(in srgb, var(--acc) 38%, var(--line)); border-radius: 11px; background: var(--card); color: var(--ink2); box-shadow: var(--sh); font-size: 12px; font-weight: 600; }
-.chat-desktop-alerts button:hover { border-color: var(--acc); color: var(--acc); }
-.chat-desktop-alerts-enabled { color: var(--mut); font-size: 10px; opacity: .8; pointer-events: none; }
+.chat-notification-bell { position: fixed; z-index: 10020; top: max(16px, env(safe-area-inset-top, 16px)); right: max(16px, env(safe-area-inset-right, 16px)); }
+.chat-notification-trigger { position: relative; display: grid; width: 44px; height: 44px; place-items: center; border: 1px solid var(--line); border-radius: 50%; background: var(--card); color: var(--ink2); box-shadow: var(--sh); }
+.chat-notification-trigger:hover, .chat-notification-trigger[aria-expanded=true] { border-color: var(--acc); color: var(--acc); }
+.chat-notification-count { position: absolute; top: -5px; right: -5px; display: grid; min-width: 19px; height: 19px; padding: 0 4px; place-items: center; border: 2px solid var(--bg); border-radius: 99px; background: var(--no); color: #fff; font-size: 10px; font-weight: 700; }
+.chat-notification-menu { position: absolute; top: calc(100% + 10px); right: 0; display: flex; width: min(370px, calc(100vw - 24px)); max-height: min(68dvh, 500px); flex-direction: column; overflow: hidden; border: 1px solid var(--line); border-radius: 15px; background: var(--card); color: var(--ink); box-shadow: var(--sh-lg); }
+.chat-notification-menu-header { display: flex; align-items: center; justify-content: space-between; padding: 14px 15px; border-bottom: 1px solid var(--line); }
+.chat-notification-menu-header h2 { font-size: 14px; }
+.chat-notification-menu-header button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid var(--line); border-radius: 8px; background: transparent; color: var(--mut); font-size: 20px; }
+.chat-notification-list { overflow-y: auto; }
+.chat-notification-item { display: flex; align-items: center; gap: 12px; padding: 12px 15px; border-bottom: 1px solid var(--line); color: inherit; text-decoration: none; }
+.chat-notification-item:hover { background: var(--soft); }
+.chat-notification-item-copy { display: grid; min-width: 0; flex: 1; gap: 4px; }
+.chat-notification-item-copy strong { overflow: hidden; font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.chat-notification-item-copy span { overflow: hidden; color: var(--mut); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.chat-notification-item-count { display: grid; min-width: 22px; height: 22px; padding: 0 5px; place-items: center; border-radius: 99px; background: var(--accb); color: var(--acc); font-size: 11px; font-weight: 700; }
+.chat-notification-empty { padding: 22px 15px; color: var(--mut); font-size: 13px; text-align: center; }
+.chat-notification-error { padding: 10px 15px; color: var(--no); font-size: 12px; }
+.chat-notification-permission { margin: 0 12px 12px; padding: 9px 10px; border: 1px solid var(--line); border-radius: 9px; background: transparent; color: var(--ink2); font-size: 12px; font-weight: 600; }
+.chat-notification-permission:hover { border-color: var(--acc); color: var(--acc); }
+.chat-notification-permission-status { padding: 0 14px 12px; color: var(--mut); font-size: 11px; }
 
 @media (max-width: 600px) {
   .hrops-assignment-notifications {
@@ -3215,6 +3202,6 @@ body:has(.login-wrap) .theme-toggle {
     width: calc(100vw - 24px);
     max-height: 55vh;
   }
-  .chat-global-notifications { top: max(12px, env(safe-area-inset-top, 12px)); left: 12px; width: calc(100vw - 24px); }
-  .chat-desktop-alerts { bottom: max(14px, env(safe-area-inset-bottom, 14px)); left: 12px; }
+  .chat-notification-bell { top: max(12px, env(safe-area-inset-top, 12px)); right: 12px; }
+  .chat-notification-menu { max-height: 65vh; }
 }

@@ -25,7 +25,7 @@ export default function ChatPage() {
   const [error, setError] = useState('');
   const [editingId, setEditingId] = useState('');
   const [editDraft, setEditDraft] = useState('');
-  const topRef = useRef(null);
+  const bottomRef = useRef(null);
   const latestMessageId = useRef('');
   const activeConversation = conversations.find((item) => item.id === conversationId);
 
@@ -116,9 +116,9 @@ export default function ChatPage() {
   }, [conversationId, router]);
 
   useEffect(() => {
-    const newestId = messages[0]?.id || '';
+    const newestId = messages[messages.length - 1]?.id || '';
     if (newestId && newestId !== latestMessageId.current) {
-      topRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
     latestMessageId.current = newestId;
   }, [messages]);
@@ -161,7 +161,7 @@ export default function ChatPage() {
         method: 'POST',
         body: { body: draft },
       });
-      setMessages((current) => [message, ...current]);
+      setMessages((current) => [...current, message]);
       setDraft('');
       await loadInbox();
     } catch (sendError) {
@@ -294,7 +294,6 @@ export default function ChatPage() {
                   </div>
                 </header>
                 <div className="chat-messages" aria-live="polite" aria-label="Conversation messages">
-                  <div ref={topRef} />
                   {messages.length === 0 ? (
                     <div className="chat-empty">
                       <span className="chat-empty-icon"><Icon n="chat" s={25} /></span>
@@ -350,6 +349,7 @@ export default function ChatPage() {
                       </div>
                     );
                   })}
+                  <div ref={bottomRef} />
                 </div>
                 <form className="chat-compose" onSubmit={sendMessage}>
                   <textarea

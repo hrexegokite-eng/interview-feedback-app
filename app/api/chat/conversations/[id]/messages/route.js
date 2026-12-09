@@ -32,7 +32,7 @@ export async function GET(_request, { params }) {
     ORDER BY created_at DESC, id DESC
     LIMIT 100
   `;
-  return Response.json({ messages });
+  return Response.json({ messages: messages.reverse() });
 }
 
 export async function POST(request, { params }) {

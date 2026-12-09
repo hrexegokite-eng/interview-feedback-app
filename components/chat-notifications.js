@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
-import { api } from '@/components/ui';
+import { api, Icon } from '@/components/ui';
 
 function openConversation(conversationId) {
   window.location.assign(`/chat?conversation=${encodeURIComponent(conversationId)}`);
@@ -12,7 +12,8 @@ export default function ChatNotifications() {
   const pathname = usePathname();
   const [authorized, setAuthorized] = useState(false);
   const [permission, setPermission] = useState('');
-  const [notification, setNotification] = useState(null);
+  const [conversations, setConversations] = useState([]);
+  const [open, setOpen] = useState(false);
   const [error, setError] = useState('');
   const previousUnread = useRef(null);
   const supportsNotifications = typeof window !== 'undefined' && 'Notification' in window;
@@ -30,6 +31,7 @@ export default function ChatNotifications() {
         const data = await api('/api/chat');
         if (!active) return;
         setAuthorized(true);
+        setConversations(data.conversations);
         setError('');
 
         const unreadById = new Map(data.conversations.map((conversation) => [
@@ -52,14 +54,6 @@ export default function ChatNotifications() {
               desktop.onclick = () => openConversation(conversation.id);
             }
           });
-          if (incoming.length) {
-            const newest = incoming[0];
-            setNotification({
-              id: newest.id,
-              email: newest.participant_email,
-              preview: newest.last_unread_message || 'You have a new message.',
-            });
-          }
         }
         previousUnread.current = unreadById;
       } catch (requestError) {
@@ -68,7 +62,7 @@ export default function ChatNotifications() {
           polling = false;
           window.clearInterval(timer);
           setAuthorized(false);
-          setNotification(null);
+          setConversations([]);
           setError('');
         } else {
           setError(requestError.message || 'Chat notifications are temporarily unavailable.');
@@ -102,39 +96,62 @@ export default function ChatNotifications() {
   }
 
   if (!authorized) return null;
+  const unreadConversations = conversations.filter((conversation) => conversation.unread_count > 0);
+  const unreadTotal = unreadConversations.reduce((total, conversation) => total + conversation.unread_count, 0);
 
   return (
-    <>
-      {(notification || error) && (
-        <aside className="chat-global-notifications" aria-label="Chat notifications" aria-live="polite">
-          {notification && (
-            <article className="chat-global-notification">
-              <div className="chat-global-notification-copy">
-                <strong>New message from {notification.email}</strong>
-                <span>{notification.preview}</span>
-                <a href={`/chat?conversation=${encodeURIComponent(notification.id)}`}>Open conversation</a>
-              </div>
-              <button
-                type="button"
-                className="chat-global-notification-close"
-                aria-label="Dismiss chat notification"
-                onClick={() => setNotification(null)}
-              >
-                ×
-              </button>
-            </article>
+    <div className="chat-notification-bell">
+      <button
+        className="chat-notification-trigger"
+        type="button"
+        aria-label={`Notifications, ${unreadTotal} unread`}
+        aria-expanded={open}
+        aria-controls="chat-notification-menu"
+        onClick={() => setOpen((current) => !current)}
+      >
+        <Icon n="bell" s={21} />
+        {unreadTotal > 0 && <span className="chat-notification-count">{unreadTotal > 99 ? '99+' : unreadTotal}</span>}
+      </button>
+      {open && (
+        <section className="chat-notification-menu" id="chat-notification-menu" aria-label="Notifications">
+          <header className="chat-notification-menu-header">
+            <h2>Notifications</h2>
+            <button type="button" aria-label="Close notifications" onClick={() => setOpen(false)}>×</button>
+          </header>
+          {error && <p className="chat-notification-error" role="alert">{error}</p>}
+          {unreadConversations.length ? (
+            <div className="chat-notification-list">
+              {unreadConversations.map((conversation) => (
+                <a
+                  className="chat-notification-item"
+                  href={`/chat?conversation=${encodeURIComponent(conversation.id)}`}
+                  key={conversation.id}
+                  onClick={() => setOpen(false)}
+                >
+                  <span className="chat-notification-item-copy">
+                    <strong>{conversation.participant_email}</strong>
+                    <span>{conversation.last_unread_message || conversation.last_message || 'New message'}</span>
+                  </span>
+                  <span className="chat-notification-item-count">{conversation.unread_count}</span>
+                </a>
+              ))}
+            </div>
+          ) : (
+            <p className="chat-notification-empty">You’re all caught up.</p>
           )}
-          {error && <p className="chat-global-notification-error" role="alert">{error}</p>}
-        </aside>
+          {supportsNotifications && permission !== 'granted' && permission !== 'denied' && (
+            <button className="chat-notification-permission" type="button" onClick={enableDesktopNotifications}>
+              Enable desktop alerts
+            </button>
+          )}
+          {supportsNotifications && permission === 'granted' && (
+            <p className="chat-notification-permission-status">Desktop alerts are enabled</p>
+          )}
+          {supportsNotifications && permission === 'denied' && (
+            <p className="chat-notification-permission-status">Desktop alerts are blocked in browser settings</p>
+          )}
+        </section>
       )}
-      {supportsNotifications && permission !== 'granted' && permission !== 'denied' && (
-        <div className="chat-desktop-alerts">
-          <button type="button" onClick={enableDesktopNotifications}>Enable desktop alerts</button>
-        </div>
-      )}
-      {supportsNotifications && permission === 'granted' && (
-        <div className="chat-desktop-alerts chat-desktop-alerts-enabled" role="status">Desktop alerts on</div>
-      )}
-    </>
+    </div>
   );
 }
