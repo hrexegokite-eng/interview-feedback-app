@@ -10,6 +10,7 @@ A modern interview scheduling and candidate feedback web application for Go Kite
 - 💬 **Interviewer Feedback Portal**: Dedicated tokenized feedback links (`/f/[token]`) for interviewers to record recommendations (Proceed, Hold, Reject) and notes.
 - 💼 **HROps**: Includes manager-linked admin hierarchy, assignable HR Ops tickets with status tracking, dismissible assignment alerts, and due-date reminders, Full & Final (FNF) settlement, and payslip generation with attendance, salary components, deductions, live previews, and PDF printing.
 - 🔒 **Authentication**: **Google OAuth 2.0** plus super-admin-created email/password accounts with required first-login password changes.
+- 💬 **Team Chat**: Private direct messages between workspace users, with conversation history and unread message counts.
 - 📊 **Hiring Dashboard**: View candidate pipeline status (Scheduled, Shortlisted for next round, On Hold, Rejected) with candidate profiles and timeline history.
 
 ## Environment Variables
