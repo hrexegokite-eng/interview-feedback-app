@@ -33,7 +33,7 @@ The **HROps** module is available from the workspace portal and contains **HR Op
 
 ## HROps salary revision emails
 
-Super admins can preview and explicitly send salary revision and designation emails to employees listed in the HRMS directory. Configure `RESEND_API_KEY` and `EMAIL_FROM`, then verify the sender domain in Resend. The workflow sends only after the administrator reviews and confirms the message.
+Super admins can preview and explicitly send salary revision and designation emails to employees listed in the HRMS directory, with optional CC, BCC, and a custom plain-text body. Configure `RESEND_API_KEY` and `EMAIL_FROM`, then verify the sender domain in Resend. The workflow sends only after the administrator reviews and confirms the message.
 
 ## Getting Started
 

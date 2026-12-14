@@ -37,6 +37,9 @@ export default function SalaryRevisionEmailsPage() {
   const [designation, setDesignation] = useState('');
   const [revisedSalary, setRevisedSalary] = useState('');
   const [currency, setCurrency] = useState('INR');
+  const [cc, setCc] = useState('');
+  const [bcc, setBcc] = useState('');
+  const [customBody, setCustomBody] = useState('');
   const [effectiveDate, setEffectiveDate] = useState(todayKey);
   const [requestKey, setRequestKey] = useState('');
   const [loading, setLoading] = useState(true);
@@ -68,7 +71,7 @@ export default function SalaryRevisionEmailsPage() {
   }, [router]);
 
   const employee = useMemo(() => employees.find((item) => item.id === employeeId), [employees, employeeId]);
-  const previewText = useMemo(() => {
+  const generatedBody = useMemo(() => {
     if (!employee || !designation || !revisedSalary || !effectiveDate) return '';
     return [
       `Dear ${employee.name},`,
@@ -81,6 +84,7 @@ export default function SalaryRevisionEmailsPage() {
       'Human Resources',
     ].join('\n');
   }, [currency, designation, effectiveDate, employee, revisedSalary]);
+  const previewText = customBody.trim() || generatedBody;
 
   function updateField(setter, value) {
     setter(value);
@@ -110,7 +114,12 @@ export default function SalaryRevisionEmailsPage() {
 
   async function sendRevisionEmail() {
     if (!preview || !employee || sent) return;
-    if (!window.confirm(`Send this salary revision email to ${employee.email}?`)) return;
+    const recipientSummary = [
+      `To: ${employee.email}`,
+      cc.trim() && `CC: ${cc.trim()}`,
+      bcc.trim() && `BCC: ${bcc.trim()}`,
+    ].filter(Boolean).join('\n');
+    if (!window.confirm(`Send this salary revision email?\n\n${recipientSummary}`)) return;
 
     setSending(true);
     setError('');
@@ -118,7 +127,7 @@ export default function SalaryRevisionEmailsPage() {
     try {
       await api('/api/hrops/salary-revision-emails', {
         method: 'POST',
-        body: { employeeId, designation, revisedSalary, currency, effectiveDate, requestKey },
+        body: { employeeId, designation, revisedSalary, currency, effectiveDate, cc, bcc, customBody, requestKey },
       });
       setSent(true);
       setNotice(`Salary revision email sent to ${employee.email}.`);
@@ -219,12 +228,42 @@ export default function SalaryRevisionEmailsPage() {
                 </label>
               </div>
               <label>
+                <span>CC (optional, comma-separated)</span>
+                <input
+                  type="text"
+                  inputMode="email"
+                  value={cc}
+                  onChange={(event) => updateField(setCc, event.target.value)}
+                  placeholder="manager@example.com"
+                />
+              </label>
+              <label>
+                <span>BCC (optional, comma-separated)</span>
+                <input
+                  type="text"
+                  inputMode="email"
+                  value={bcc}
+                  onChange={(event) => updateField(setBcc, event.target.value)}
+                  placeholder="hr@example.com"
+                />
+              </label>
+              <label>
                 <span>Effective date</span>
                 <input
                   required
                   type="date"
                   value={effectiveDate}
                   onChange={(event) => updateField(setEffectiveDate, event.target.value)}
+                />
+              </label>
+              <label className="salary-email-wide">
+                <span>Custom body (optional; replaces the generated message)</span>
+                <textarea
+                  maxLength={10000}
+                  rows={7}
+                  value={customBody}
+                  onChange={(event) => updateField(setCustomBody, event.target.value)}
+                  placeholder="Leave blank to use the generated salary update."
                 />
               </label>
               <div className="salary-email-actions">
@@ -239,6 +278,18 @@ export default function SalaryRevisionEmailsPage() {
                     <span className="sm mut">TO</span>
                     <strong>{employee.email}</strong>
                   </div>
+                  {cc.trim() && (
+                    <div>
+                      <span className="sm mut">CC</span>
+                      <strong>{cc}</strong>
+                    </div>
+                  )}
+                  {bcc.trim() && (
+                    <div>
+                      <span className="sm mut">BCC</span>
+                      <strong>{bcc}</strong>
+                    </div>
+                  )}
                   <div>
                     <span className="sm mut">SUBJECT</span>
                     <strong>Salary Revision and Designation Update</strong>

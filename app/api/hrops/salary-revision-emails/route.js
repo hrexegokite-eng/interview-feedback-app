@@ -17,6 +17,18 @@ function escapeHtml(value) {
   })[character]);
 }
 
+function parseEmailList(value, label) {
+  if (value === undefined || value === null || value === '') return { emails: [], error: null };
+  if (typeof value !== 'string') return { emails: [], error: `${label} must be a comma-separated email list.` };
+
+  const emails = value.split(/[;,\s]+/).filter(Boolean);
+  const addressPattern = /^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$/i;
+  if (emails.some((email) => email.length > 254 || !addressPattern.test(email))) {
+    return { emails: [], error: `Enter valid email addresses for ${label}.` };
+  }
+  return { emails, error: null };
+}
+
 function formatAmount(amount, currency) {
   const locale = currency === 'INR' ? 'en-IN' : 'en-AE';
   return new Intl.NumberFormat(locale, {
@@ -76,6 +88,14 @@ export async function POST(request) {
   const currency = body.currency;
   const effectiveDate = typeof body.effectiveDate === 'string' ? body.effectiveDate : '';
   const requestKey = typeof body.requestKey === 'string' ? body.requestKey.trim() : '';
+  const cc = parseEmailList(body.cc, 'CC');
+  const bcc = parseEmailList(body.bcc, 'BCC');
+  const customBody = typeof body.customBody === 'string' ? body.customBody.trim() : '';
+  if (cc.error) return bad(cc.error);
+  if (bcc.error) return bad(bcc.error);
+  if (body.customBody !== undefined && typeof body.customBody !== 'string') return bad('Email body must be plain text.');
+  if (customBody.length > 10000) return bad('Email body must be 10,000 characters or fewer.');
+  if (cc.emails.length + bcc.emails.length > 49) return bad('CC and BCC can include up to 49 additional recipients.');
   if (!UUID.test(employeeId) || !UUID.test(requestKey)) return bad('Invalid employee or request ID.');
   if (!designation || designation.length > 120 || !/^\d{1,10}(?:\.\d{1,2})?$/.test(salaryText)) {
     return bad('Enter a designation and a valid revised salary.');
@@ -100,15 +120,21 @@ export async function POST(request) {
   `;
   const employee = employees[0];
   if (!employee) return bad('Employee not found or no HRMS email address is available.', 404);
+  const allRecipients = [employee.email, ...cc.emails, ...bcc.emails];
+  const uniqueRecipients = new Set(allRecipients.map((email) => email.toLowerCase()));
+  if (uniqueRecipients.size !== allRecipients.length) {
+    return bad('The same address cannot appear in To, CC, or BCC more than once.');
+  }
 
   const revisions = await sql`
     INSERT INTO hrops_salary_revision_emails (
       request_key, employee_id, employee_name, recipient_email, designation,
-      revised_salary, currency, effective_date, status, created_by
+      revised_salary, currency, effective_date, cc_emails, bcc_emails, custom_body, status, created_by
     )
     VALUES (
       ${requestKey}::uuid, ${employee.id}::uuid, ${employee.name}, ${employee.email}, ${designation},
-      ${salaryText}::numeric, ${currency}, ${effectiveDate}::date, 'pending', ${admin.email}
+      ${salaryText}::numeric, ${currency}, ${effectiveDate}::date,
+      ${cc.emails.join(',')}, ${bcc.emails.join(',')}, ${customBody}, 'pending', ${admin.email}
     )
     ON CONFLICT (request_key) DO NOTHING
     RETURNING id
@@ -117,7 +143,7 @@ export async function POST(request) {
   if (!revisions.length) {
     const previous = await sql`
       SELECT id, status, employee_id, employee_name, recipient_email, designation,
-             revised_salary, currency, effective_date::text
+             revised_salary, currency, effective_date::text, cc_emails, bcc_emails, custom_body
       FROM hrops_salary_revision_emails
       WHERE request_key = ${requestKey}::uuid
     `;
@@ -129,7 +155,10 @@ export async function POST(request) {
       || prior.designation !== designation
       || Number(prior.revised_salary) !== revisedSalary
       || prior.currency !== currency
-      || prior.effective_date !== effectiveDate) {
+      || prior.effective_date !== effectiveDate
+      || prior.cc_emails !== cc.emails.join(',')
+      || prior.bcc_emails !== bcc.emails.join(',')
+      || prior.custom_body !== customBody) {
       return bad('This send request does not match the original preview. Preview the message again.', 409);
     }
     if (prior.status === 'sent') return Response.json({ sent: true, alreadySent: true });
@@ -143,7 +172,7 @@ export async function POST(request) {
 
   const amount = formatAmount(salaryText, currency);
   const dateLabel = formatEffectiveDate(effectiveDate);
-  const text = [
+  const defaultText = [
     `Dear ${employee.name},`,
     '',
     `Effective ${dateLabel}, your revised designation will be ${designation} and your revised salary will be ${amount}.`,
@@ -153,17 +182,15 @@ export async function POST(request) {
     'Regards,',
     'Human Resources',
   ].join('\n');
-  const html = `<p>Dear ${escapeHtml(employee.name)},</p>
-    <p>Effective <strong>${escapeHtml(dateLabel)}</strong>, your revised designation will be
-    <strong>${escapeHtml(designation)}</strong> and your revised salary will be
-    <strong>${escapeHtml(amount)}</strong>.</p>
-    <p>Please contact the Human Resources team if you have any questions.</p>
-    <p>Regards,<br>Human Resources</p>`;
+  const text = customBody || defaultText;
+  const html = `<div>${escapeHtml(text).replace(/\r\n?/g, '\n').replace(/\n/g, '<br>')}</div>`;
 
   let providerMessageId;
   try {
     providerMessageId = await sendTransactionalEmail({
       to: employee.email,
+      cc: cc.emails,
+      bcc: bcc.emails,
       subject: SUBJECT,
       html,
       text,
