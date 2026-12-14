@@ -7,6 +7,8 @@ import './directory.css';
 export default function EmployeeDirectory() {
   const router = useRouter();
   const [employees, setEmployees] = useState([]);
+  const [hrmsEmployees, setHrmsEmployees] = useState([]);
+  const [view, setView] = useState('hrms');
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
@@ -22,9 +24,13 @@ export default function EmployeeDirectory() {
           router.replace('/portal');
           return;
         }
-        const records = await api('/api/employee-directory');
+        const [records, hrmsRecords] = await Promise.all([
+          api('/api/employee-directory'),
+          api('/api/employee-directory/hrms'),
+        ]);
         if (!active) return;
         setEmployees(records);
+        setHrmsEmployees(hrmsRecords);
         setError('');
         setLoading(false);
       } catch (loadError) {
@@ -44,15 +50,19 @@ export default function EmployeeDirectory() {
 
   const filteredEmployees = useMemo(() => {
     const search = query.trim().toLowerCase();
-    if (!search) return employees;
-    return employees.filter((employee) => [
+    const source = view === 'hrms' ? hrmsEmployees : employees;
+    if (!search) return source;
+    return source.filter((employee) => [
       employee.name,
       employee.employee_id,
+      employee.phone,
+      employee.email,
       employee.department,
       employee.designation,
+      employee.staffType,
       employee.workLocation,
     ].some((value) => value?.toLowerCase().includes(search)));
-  }, [employees, query]);
+  }, [employees, hrmsEmployees, query, view]);
 
   async function clearDirectory() {
     if (!employees.length || !window.confirm(
@@ -92,13 +102,38 @@ export default function EmployeeDirectory() {
         <header className="directory-heading">
           <div>
             <h1>Employee Directory</h1>
-            <p className="sm mut">Employee profiles saved through HROps.</p>
+            <p className="sm mut">
+              {view === 'hrms'
+                ? `HRMS view · Report generated ${hrmsEmployees[0]?.reportDate || 'date unavailable'}.`
+                : 'Employee profiles saved through HROps.'}
+            </p>
           </div>
         </header>
 
         {error && <p className="err" role="alert">{error}</p>}
 
         <section className="directory-panel" aria-label="Employee profiles">
+          <div className="directory-view-tabs" role="tablist" aria-label="Employee directory views">
+            <button
+              className={view === 'hrms' ? 'btn' : 'btn ghost'}
+              type="button"
+              role="tab"
+              aria-selected={view === 'hrms'}
+              onClick={() => setView('hrms')}
+            >
+              HRMS view ({hrmsEmployees.length})
+            </button>
+            <button
+              className={view === 'hrops' ? 'btn' : 'btn ghost'}
+              type="button"
+              role="tab"
+              aria-selected={view === 'hrops'}
+              onClick={() => setView('hrops')}
+            >
+              HROps profiles ({employees.length})
+            </button>
+          </div>
+
           <div className="directory-toolbar">
             <p className="sm mut" aria-live="polite">
               {filteredEmployees.length} {filteredEmployees.length === 1 ? 'employee' : 'employees'}
@@ -110,9 +145,11 @@ export default function EmployeeDirectory() {
                 aria-label="Search employee profiles"
                 value={query}
                 onChange={(event) => setQuery(event.target.value)}
-                placeholder="Search name, ID, department..."
+                placeholder={view === 'hrms'
+                  ? 'Search name, phone, email, department...'
+                  : 'Search name, ID, department...'}
               />
-              {employees.length > 0 && (
+              {view === 'hrops' && employees.length > 0 && (
                 <button className="btn ghost" onClick={clearDirectory} disabled={clearing}>
                   {clearing ? 'Clearing...' : 'Clear directory'}
                 </button>
@@ -123,38 +160,69 @@ export default function EmployeeDirectory() {
           {filteredEmployees.length ? (
             <div className="directory-table-wrap">
               <table className="directory-table">
-                <thead>
-                  <tr>
-                    <th scope="col">Employee</th>
-                    <th scope="col">Employee ID</th>
-                    <th scope="col">Designation</th>
-                    <th scope="col">Department</th>
-                    <th scope="col">Work location</th>
-                    <th scope="col">Date joined</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {filteredEmployees.map((employee) => (
-                    <tr key={employee.id}>
-                      <td className="directory-name">{employee.name}</td>
-                      <td>{employee.employee_id || '—'}</td>
-                      <td>{employee.designation || '—'}</td>
-                      <td>{employee.department || '—'}</td>
-                      <td>{employee.workLocation || '—'}</td>
-                      <td>{employee.dateJoined || '—'}</td>
-                    </tr>
-                  ))}
-                </tbody>
+                {view === 'hrms' ? (
+                  <>
+                    <thead>
+                      <tr>
+                        <th scope="col">Employee</th>
+                        <th scope="col">Phone</th>
+                        <th scope="col">Email</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Staff type</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredEmployees.map((employee) => (
+                        <tr key={employee.id}>
+                          <td className="directory-name">{employee.name}</td>
+                          <td>{employee.phone || '—'}</td>
+                          <td>{employee.email || '—'}</td>
+                          <td>{employee.department}</td>
+                          <td>{employee.staffType || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </>
+                ) : (
+                  <>
+                    <thead>
+                      <tr>
+                        <th scope="col">Employee</th>
+                        <th scope="col">Employee ID</th>
+                        <th scope="col">Designation</th>
+                        <th scope="col">Department</th>
+                        <th scope="col">Work location</th>
+                        <th scope="col">Date joined</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {filteredEmployees.map((employee) => (
+                        <tr key={employee.id}>
+                          <td className="directory-name">{employee.name}</td>
+                          <td>{employee.employee_id || '—'}</td>
+                          <td>{employee.designation || '—'}</td>
+                          <td>{employee.department || '—'}</td>
+                          <td>{employee.workLocation || '—'}</td>
+                          <td>{employee.dateJoined || '—'}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </>
+                )}
               </table>
             </div>
           ) : (
             <div className="directory-empty">
               <Icon n="user" s={28} />
-              <h2>{employees.length ? 'No matching employees' : 'No employee profiles yet'}</h2>
+              <h2>{(view === 'hrms' ? hrmsEmployees : employees).length
+                ? 'No matching employees'
+                : view === 'hrms' ? 'No HRMS report data yet' : 'No employee profiles yet'}</h2>
               <p className="sm mut">
-                {employees.length
+                {(view === 'hrms' ? hrmsEmployees : employees).length
                   ? 'Try another name, employee ID, department, or location.'
-                  : 'Profiles appear here after an employee is added through an HROps settlement or payslip.'}
+                  : view === 'hrms'
+                    ? 'HRMS records will appear here after an employee report is imported.'
+                    : 'Profiles appear here after an employee is added through an HROps settlement or payslip.'}
               </p>
             </div>
           )}
