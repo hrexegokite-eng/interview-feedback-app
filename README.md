@@ -24,10 +24,16 @@ A modern interview scheduling and candidate feedback web application for Go Kite
 | `NEON_PROJECT_ID` | Neon project ID used to read the plan and storage capacity |
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
+| `RESEND_API_KEY` | *(Optional)* Resend API key for HROps salary revision emails |
+| `EMAIL_FROM` | *(Required for salary emails)* Sender address on a verified Resend domain |
 
 The configured super admin email is seeded into the database automatically. Only that account and admins explicitly added from **Super Admin** can access the workspace. Super admins can allow Google sign-in or create email/password users with a temporary password; custom users must change that password at first sign-in. Super admins can allocate active workspace modules to each admin individually. Set `SUPER_ADMIN_EMAIL` in production before the first deployment; it defaults to `hrops@gokitetours.com`. Development sign-in is disabled in production.
 
 The **HROps** module is available from the workspace portal and contains **HR Ops Tickets**, **Full & Final Settlement (FNF)**, and **Payslip Generator**. Super admins can link HROps admins in a manager hierarchy and assign tickets to HROps admins. Ticket creators, assignees, and their managers can view and update tickets in their reporting chain. Assignees receive a dismissible in-app alert when work is allocated, visible at login and while the workspace is active. Creators and assignees also receive browser notifications on due dates and daily while overdue when HROps is open; browser notification permission must be enabled for those reminders. FNF settlements and payslips share employee folders: either tool can save to a new or existing employee folder, and records can be reopened, updated, and deleted. An authorized admin can share an employee folder through the device share sheet where supported, or download a confidential PDF containing all saved FNF settlements and payslips. The PDF is generated on demand and is not published as a public link. Payslips support attendance and week-off calculations, editable earnings and deductions, and optional logos. Super admins can enable HROps workspace-wide and allocate it to individual admins.
+
+## HROps salary revision emails
+
+Super admins can preview and explicitly send salary revision and designation emails to employees listed in the HRMS directory. Configure `RESEND_API_KEY` and `EMAIL_FROM`, then verify the sender domain in Resend. The workflow sends only after the administrator reviews and confirms the message.
 
 ## Getting Started
 

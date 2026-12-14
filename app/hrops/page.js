@@ -27,6 +27,14 @@ const tools = [
     route: '/payslip',
     icon: 'cal',
   },
+  {
+    title: 'Salary Revision Emails',
+    shortName: 'Salary emails',
+    description: 'Preview and send salary and designation updates to employees.',
+    route: '/hrops/salary-revision-emails',
+    icon: 'file',
+    superAdminOnly: true,
+  },
 ];
 
 export default function HropsHome() {
@@ -84,7 +92,7 @@ export default function HropsHome() {
         <HropsTicketReminders />
 
         <section className="hrops-tools-grid" aria-label="HROps tools">
-          {tools.map((tool) => (
+          {tools.filter((tool) => !tool.superAdminOnly || isSuperAdmin).map((tool) => (
             <button key={tool.route} className="card hrops-tool-card" onClick={() => router.push(tool.route)}>
               <span className="hrops-tool-icon"><Icon n={tool.icon} s={23} /></span>
               <span className="hrops-tool-label">{tool.shortName}</span>
