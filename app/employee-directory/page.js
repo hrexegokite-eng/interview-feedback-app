@@ -9,6 +9,7 @@ export default function EmployeeDirectory() {
   const [employees, setEmployees] = useState([]);
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
+  const [clearing, setClearing] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -53,6 +54,24 @@ export default function EmployeeDirectory() {
     ].some((value) => value?.toLowerCase().includes(search)));
   }, [employees, query]);
 
+  async function clearDirectory() {
+    if (!employees.length || !window.confirm(
+      'Clear all current profiles from the Employee Directory? HROps records, settlements, and payslips will remain unchanged.',
+    )) return;
+
+    setClearing(true);
+    setError('');
+    try {
+      await api('/api/employee-directory', { method: 'DELETE' });
+      setEmployees([]);
+      setQuery('');
+    } catch (clearError) {
+      setError(clearError.message || 'Could not clear the employee directory.');
+    } finally {
+      setClearing(false);
+    }
+  }
+
   if (loading) return <LoadingState label="Loading employee directory" />;
 
   return (
@@ -84,14 +103,21 @@ export default function EmployeeDirectory() {
             <p className="sm mut" aria-live="polite">
               {filteredEmployees.length} {filteredEmployees.length === 1 ? 'employee' : 'employees'}
             </p>
-            <input
-              className="directory-search"
-              type="search"
-              aria-label="Search employee profiles"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search name, ID, department..."
-            />
+            <div className="directory-toolbar-actions">
+              <input
+                className="directory-search"
+                type="search"
+                aria-label="Search employee profiles"
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                placeholder="Search name, ID, department..."
+              />
+              {employees.length > 0 && (
+                <button className="btn ghost" onClick={clearDirectory} disabled={clearing}>
+                  {clearing ? 'Clearing...' : 'Clear directory'}
+                </button>
+              )}
+            </div>
           </div>
 
           {filteredEmployees.length ? (
