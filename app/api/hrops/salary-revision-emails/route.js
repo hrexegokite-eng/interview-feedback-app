@@ -76,7 +76,7 @@ export async function POST(request) {
   const { admin, error } = await requireSuperAdmin();
   if (error) return error;
   if (!isEmailConfigured()) {
-    return bad('Configure RESEND_API_KEY and EMAIL_FROM before sending salary emails.', 503);
+    return bad('Configure SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and EMAIL_FROM before sending salary emails.', 503);
   }
 
   const body = await request.json().catch(() => null);
@@ -162,12 +162,7 @@ export async function POST(request) {
       return bad('This send request does not match the original preview. Preview the message again.', 409);
     }
     if (prior.status === 'sent') return Response.json({ sent: true, alreadySent: true });
-    revisionId = prior.id;
-    await sql`
-      UPDATE hrops_salary_revision_emails
-      SET status = 'pending', failure_status = NULL
-      WHERE id = ${revisionId}::uuid
-    `;
+    return bad('This request already has a send attempt. Check the sender mailbox before previewing and sending again.', 409);
   }
 
   const amount = formatAmount(salaryText, currency);
@@ -194,7 +189,6 @@ export async function POST(request) {
       subject: SUBJECT,
       html,
       text,
-      idempotencyKey: requestKey,
     });
   } catch (sendError) {
     const status = Number.isInteger(sendError.status) ? sendError.status : 502;

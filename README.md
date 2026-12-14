@@ -24,8 +24,11 @@ A modern interview scheduling and candidate feedback web application for Go Kite
 | `NEON_PROJECT_ID` | Neon project ID used to read the plan and storage capacity |
 | `GOOGLE_CLIENT_ID` | Google OAuth Client ID |
 | `GOOGLE_CLIENT_SECRET` | Google OAuth Client Secret |
-| `RESEND_API_KEY` | *(Optional)* Resend API key for HROps salary revision emails |
-| `EMAIL_FROM` | *(Required for salary emails)* Sender address on a verified Resend domain |
+| `SMTP_HOST` | *(Required for salary emails)* SMTP server host (Google: `smtp.gmail.com`) |
+| `SMTP_PORT` | *(Required for salary emails)* SMTP port (`587` for STARTTLS, `465` for SSL/TLS) |
+| `SMTP_USER` | *(Required for salary emails)* Google account email address |
+| `SMTP_PASS` | *(Required for salary emails)* Google App Password |
+| `EMAIL_FROM` | *(Required for salary emails)* Sender name and address, matching the Google account |
 
 The configured super admin email is seeded into the database automatically. Only that account and admins explicitly added from **Super Admin** can access the workspace. Super admins can allow Google sign-in or create email/password users with a temporary password; custom users must change that password at first sign-in. Super admins can allocate active workspace modules to each admin individually. Set `SUPER_ADMIN_EMAIL` in production before the first deployment; it defaults to `hrops@gokitetours.com`. Development sign-in is disabled in production.
 
@@ -33,7 +36,7 @@ The **HROps** module is available from the workspace portal and contains **HR Op
 
 ## HROps salary revision emails
 
-Super admins can preview and explicitly send salary revision and designation emails to employees listed in the HRMS directory, with optional CC, BCC, and a custom plain-text body. Configure `RESEND_API_KEY` and `EMAIL_FROM`, then verify the sender domain in Resend. The workflow sends only after the administrator reviews and confirms the message.
+Super admins can preview and explicitly send salary revision and designation emails to employees listed in the HRMS directory, with optional CC, BCC, and a custom plain-text body. Configure the SMTP environment variables above. For Google, enable 2-Step Verification and create an App Password; use its 16-character value without spaces for `SMTP_PASS`, not the normal account password. The workflow sends only after the administrator reviews and confirms the message.
 
 ## Getting Started
 

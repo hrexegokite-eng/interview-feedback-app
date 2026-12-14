@@ -132,7 +132,9 @@ export default function SalaryRevisionEmailsPage() {
       setSent(true);
       setNotice(`Salary revision email sent to ${employee.email}.`);
     } catch (sendError) {
-      setError(`${sendError.message || 'Could not send the salary revision email.'} You can retry this preview safely.`);
+      setError(`${sendError.message || 'Could not send the salary revision email.'} Check the sender mailbox before trying again to avoid duplicate emails.`);
+      setPreview(false);
+      setRequestKey('');
     } finally {
       setSending(false);
     }
@@ -169,7 +171,7 @@ export default function SalaryRevisionEmailsPage() {
         {notice && <p className="salary-email-notice" role="status">{notice}</p>}
         {!emailConfigured && (
           <p className="salary-email-config-warning" role="status">
-            Email delivery is not configured. Add RESEND_API_KEY and EMAIL_FROM to the server environment and verify the sender domain in Resend.
+            Email delivery is not configured. Add SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, and EMAIL_FROM to the server environment.
           </p>
         )}
 
