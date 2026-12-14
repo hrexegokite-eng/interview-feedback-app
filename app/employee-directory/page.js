@@ -1,5 +1,5 @@
 'use client';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Icon, LoadingState, Logo, api } from '@/components/ui';
 import './directory.css';
@@ -12,7 +12,10 @@ export default function EmployeeDirectory() {
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [importMessage, setImportMessage] = useState('');
   const [error, setError] = useState('');
+  const importInput = useRef(null);
 
   useEffect(() => {
     let active = true;
@@ -82,6 +85,37 @@ export default function EmployeeDirectory() {
     }
   }
 
+  async function importHrmsReport(file) {
+    if (!file) return;
+
+    setImporting(true);
+    setError('');
+    setImportMessage('');
+    try {
+      if (file.size > 10 * 1024 * 1024) throw new Error('The report must be smaller than 10 MB.');
+      if (!window.confirm(
+        'Import this HRMS report? Employee contact and department details will be imported; CTC and Gross will be ignored.',
+      )) return;
+
+      const formData = new FormData();
+      formData.append('file', file);
+      const result = await api('/api/employee-directory/hrms', {
+        method: 'POST',
+        body: formData,
+      });
+      const records = await api('/api/employee-directory/hrms');
+      setHrmsEmployees(records);
+      setView('hrms');
+      setQuery('');
+      setImportMessage(`${result.imported} HRMS employee records imported.`);
+    } catch (importError) {
+      setError(importError.message || 'Could not import the HRMS report.');
+    } finally {
+      setImporting(false);
+      if (importInput.current) importInput.current.value = '';
+    }
+  }
+
   if (loading) return <LoadingState label="Loading employee directory" />;
 
   return (
@@ -104,34 +138,57 @@ export default function EmployeeDirectory() {
             <h1>Employee Directory</h1>
             <p className="sm mut">
               {view === 'hrms'
-                ? `HRMS view · Report generated ${hrmsEmployees[0]?.reportDate || 'date unavailable'}.`
+                ? `HRMS view · Latest report imported ${hrmsEmployees[0]?.reportDate || 'date unavailable'}.`
                 : 'Employee profiles saved through HROps.'}
             </p>
           </div>
         </header>
 
         {error && <p className="err" role="alert">{error}</p>}
+        {importMessage && <p className="sm mut" role="status">{importMessage}</p>}
 
         <section className="directory-panel" aria-label="Employee profiles">
-          <div className="directory-view-tabs" role="tablist" aria-label="Employee directory views">
-            <button
-              className={view === 'hrms' ? 'btn' : 'btn ghost'}
-              type="button"
-              role="tab"
-              aria-selected={view === 'hrms'}
-              onClick={() => setView('hrms')}
-            >
-              HRMS view ({hrmsEmployees.length})
-            </button>
-            <button
-              className={view === 'hrops' ? 'btn' : 'btn ghost'}
-              type="button"
-              role="tab"
-              aria-selected={view === 'hrops'}
-              onClick={() => setView('hrops')}
-            >
-              HROps profiles ({employees.length})
-            </button>
+          <div className="directory-view-controls">
+            <div className="directory-view-tabs" aria-label="Employee directory views">
+              <button
+                className={view === 'hrms' ? 'btn' : 'btn ghost'}
+                type="button"
+                aria-pressed={view === 'hrms'}
+                onClick={() => setView('hrms')}
+              >
+                HRMS view ({hrmsEmployees.length})
+              </button>
+              <button
+                className={view === 'hrops' ? 'btn' : 'btn ghost'}
+                type="button"
+                aria-pressed={view === 'hrops'}
+                onClick={() => setView('hrops')}
+              >
+                HROps profiles ({employees.length})
+              </button>
+            </div>
+            <div className="directory-import">
+              <input
+                ref={importInput}
+                type="file"
+                accept=".xlsx"
+                aria-label="Select HRMS Excel report"
+                hidden
+                onChange={(event) => {
+                  const file = event.target.files?.[0];
+                  event.target.value = '';
+                  if (file) importHrmsReport(file);
+                }}
+              />
+              <button
+                className="btn ghost"
+                type="button"
+                disabled={importing}
+                onClick={() => importInput.current?.click()}
+              >
+                {importing ? 'Importing report...' : 'Import HRMS report'}
+              </button>
+            </div>
           </div>
 
           <div className="directory-toolbar">
