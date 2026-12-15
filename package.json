@@ -17,7 +17,6 @@
     "jspdf-autotable": "^5.0.9",
     "jszip": "^3.10.2",
     "next": "^15.1.0",
-    "nodemailer": "^10.6.7",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
