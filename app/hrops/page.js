@@ -28,6 +28,13 @@ const tools = [
     icon: 'cal',
   },
   {
+    title: 'Late Coming',
+    shortName: 'Attendance',
+    description: 'Import attendance, track repeat late arrivals, and send reviewed notifications.',
+    route: '/hrops/late-coming',
+    icon: 'cal',
+  },
+  {
     title: 'Salary Revision Emails',
     shortName: 'Salary emails',
     description: 'Preview and send salary and designation updates to employees.',
