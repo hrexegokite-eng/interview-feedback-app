@@ -59,6 +59,36 @@ function blankB2CForm() {
   };
 }
 
+function blankMarketingForm() {
+  const question = (label, type = 'short_text', options, section = '') => ({
+    id: questionId(),
+    label,
+    type,
+    required: true,
+    ...(section ? { section } : {}),
+    ...(options ? { options, optionsText: options.join('\n') } : {}),
+  });
+
+  return {
+    id: '',
+    name: 'Marketing',
+    questions: [
+      question('Proposed Designation', 'short_text', null, 'Candidate Details'),
+      question('Marketing Experience', 'dropdown', ['None', 'Agency', 'In-house', 'Freelance'], 'Experience'),
+      question('Years of Marketing Experience', 'number', null, 'Experience'),
+      question('Digital Marketing', 'rating', null, 'Marketing Skills'),
+      question('Social Media Marketing', 'rating', null, 'Marketing Skills'),
+      question('Content Marketing', 'rating', null, 'Marketing Skills'),
+      question('SEO / SEM', 'rating', null, 'Marketing Skills'),
+      question('Brand Strategy', 'rating', null, 'Marketing Skills'),
+      question('Analytics and Reporting', 'rating', null, 'Marketing Skills'),
+      question('Communication and Presentation', 'rating', null, 'Communication'),
+      question('Creativity and Problem Solving', 'long_text', null, 'Attitude and Personality'),
+      question('Job Neediness', 'dropdown', ['None', 'High', 'Medium', 'Low'], 'Experience and Selection'),
+    ],
+  };
+}
+
 export default function FeedbackForms() {
   const [forms, setForms] = useState([]);
   const [form, setForm] = useState(null);
@@ -177,6 +207,9 @@ export default function FeedbackForms() {
           <div className="feedback-form-list-actions">
             <button className="btn ghost" disabled={busy} onClick={() => { setError(''); setMessage(''); setForm(blankB2CForm()); }}>
               Create B2C form
+            </button>
+            <button className="btn ghost" disabled={busy} onClick={() => { setError(''); setMessage(''); setForm(blankMarketingForm()); }}>
+              Create Marketing form
             </button>
             <button className="btn primary" disabled={busy} onClick={() => { setError(''); setMessage(''); setForm(blankForm()); }}>
               Create form
