@@ -29,7 +29,7 @@ function playSuccessSound() {
 
 export default function Feedback({ token }) {
   const [d, setD] = useState(null);
-  const [err, setErr] = useState('');
+  const [err, setErr] = useState(null);
   const [pick, setPick] = useState('');
   const [note, setNote] = useState('');
   const [done, setDone] = useState(false);
@@ -39,17 +39,24 @@ export default function Feedback({ token }) {
   const [answers, setAnswers] = useState({});
   const formRef = useRef(null);
 
-  useEffect(() => {
-    api('/api/feedback/' + token)
-      .then((x) => {
+  const loadFeedback = useCallback(async () => {
+    setErr(null);
+    setD(null);
+    try {
+      const x = await api('/api/feedback/' + token);
         setD(x);
         setPick(x.decision || '');
         setNote(x.note || '');
         setEvaluation({ ...emptyEvaluation(x.role || ''), ...(x.evaluation || {}) });
         setAnswers(x.evaluation || {});
-      })
-      .catch((e) => setErr(e.message));
+    } catch (e) {
+      setErr(e);
+    }
   }, [token]);
+
+  useEffect(() => {
+    loadFeedback();
+  }, [loadFeedback]);
 
   useEffect(() => {
     const kd = (e) => {
@@ -194,7 +201,27 @@ export default function Feedback({ token }) {
     </div>
   );
 
-  if (err) return <div className="narrow"><div className="center"><Logo h={64} style={{ margin: '0 auto 22px' }} /><h1>Link not found</h1><p className="mut" style={{ marginTop: 8 }}>This feedback link is invalid or has been removed.</p></div></div>;
+  if (err) {
+    const linkError = err.status === 404;
+    return (
+      <div className="narrow">
+        <div className="center">
+          <Logo h={64} style={{ margin: '0 auto 22px' }} />
+          <h1>{linkError ? 'Link not found' : 'Unable to load feedback'}</h1>
+          <p className="mut" style={{ marginTop: 8 }}>
+            {linkError
+              ? 'This feedback link is invalid or has been removed.'
+              : err.message || 'The server is slow or temporarily unavailable.'}
+          </p>
+          {!linkError && (
+            <button type="button" className="btn primary" style={{ marginTop: 18 }} onClick={loadFeedback}>
+              Try again
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
   if (!d) return <LoadingState label="Loading interview feedback form" />;
 
   const round = 'Round ' + d.round_no + (d.round_name && d.round_name !== 'Round ' + d.round_no ? ' · ' + d.round_name : '');

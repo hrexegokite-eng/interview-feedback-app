@@ -95,11 +95,30 @@ export const rel = (t) => {
 
 export async function api(url, opt = {}) {
   const isFormData = typeof FormData !== 'undefined' && opt.body instanceof FormData;
-  const r = await fetch(url, {
-    method: opt.method || 'GET',
-    headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
-    body: isFormData ? opt.body : opt.body ? JSON.stringify(opt.body) : undefined,
-  });
+  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+  const timeoutMs = Number.isFinite(opt.timeoutMs) ? opt.timeoutMs : 30000;
+  let timer = null;
+
+  if (controller) {
+    timer = setTimeout(() => controller.abort(), timeoutMs);
+  }
+
+  let r;
+  try {
+    r = await fetch(url, {
+      method: opt.method || 'GET',
+      headers: isFormData ? undefined : { 'Content-Type': 'application/json' },
+      body: isFormData ? opt.body : opt.body ? JSON.stringify(opt.body) : undefined,
+      signal: controller?.signal,
+    });
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw Object.assign(new Error('The server is taking too long to respond. Please try again.'), { status: 504 });
+    }
+    throw Object.assign(new Error('Unable to reach the server. Please check your connection and try again.'), { status: 0 });
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
   let d = null;
   try { d = await r.json(); } catch {}
   if (!r.ok) throw Object.assign(new Error((d && d.error) || 'Something went wrong. Please try again.'), { status: r.status });
