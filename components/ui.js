@@ -121,6 +121,11 @@ export async function api(url, opt = {}) {
   }
   let d = null;
   try { d = await r.json(); } catch {}
-  if (!r.ok) throw Object.assign(new Error((d && d.error) || 'Something went wrong. Please try again.'), { status: r.status });
+  if (!r.ok) {
+    throw Object.assign(
+      new Error((d && d.error) || 'Something went wrong. Please try again.'),
+      { status: r.status, code: d?.code, setupUrl: d?.setupUrl },
+    );
+  }
   return d;
 }

@@ -44,6 +44,7 @@ export default function HropsTicketsPage() {
   const [notice, setNotice] = useState('');
   const [googleTasksConnected, setGoogleTasksConnected] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [googleSetupUrl, setGoogleSetupUrl] = useState('');
 
   async function loadTickets() {
     const result = await api('/api/hrops/tickets');
@@ -61,6 +62,7 @@ export default function HropsTicketsPage() {
     setSyncing(true);
     setError('');
     setNotice('');
+    setGoogleSetupUrl('');
     try {
       const result = await api('/api/hrops/tickets/sync', { method: 'POST' });
       await loadTickets();
@@ -69,6 +71,7 @@ export default function HropsTicketsPage() {
         : 'Google Tasks is up to date.');
     } catch (requestError) {
       setError(requestError.message || 'Could not sync Google Tasks.');
+      setGoogleSetupUrl(requestError.setupUrl || '');
     } finally {
       setSyncing(false);
     }
@@ -162,7 +165,10 @@ export default function HropsTicketsPage() {
         : [...current, saved]);
       setDialogOpen(false);
       setTicketForm(emptyTicket());
-      setNotice(ticketForm.id ? 'Ticket updated.' : 'Ticket created.');
+      setGoogleSetupUrl(saved.google_sync_error?.includes('not enabled') ? 'https://console.cloud.google.com/apis/library/tasks.googleapis.com' : '');
+      setNotice(saved.google_sync_error
+        ? `${ticketForm.id ? 'Ticket updated.' : 'Ticket created.'} Google Tasks sync is unavailable.`
+        : ticketForm.id ? 'Ticket updated.' : 'Ticket created.');
     } catch (requestError) {
       setError(requestError.message || 'Could not save this ticket.');
     } finally {
@@ -187,6 +193,7 @@ export default function HropsTicketsPage() {
         },
       });
       setTickets((current) => current.map((item) => item.id === saved.id ? saved : item));
+      setGoogleSetupUrl(saved.google_sync_error?.includes('not enabled') ? 'https://console.cloud.google.com/apis/library/tasks.googleapis.com' : '');
       setNotice(status === 'completed'
         ? 'Ticket marked complete. Its reminders have stopped.'
         : status === 'in_progress' ? 'Ticket moved to in progress.' : 'Ticket reopened.');
@@ -247,7 +254,19 @@ export default function HropsTicketsPage() {
         </header>
 
         <HropsTicketReminders />
-        {error && !dialogOpen && <p className="err" role="alert">{error}</p>}
+        {error && !dialogOpen && (
+          <p className="err hrops-ticket-google-error" role="alert">
+            {error}
+            {googleSetupUrl && (
+              <>
+                {' '}
+                <a href={googleSetupUrl} target="_blank" rel="noreferrer">Enable Google Tasks API</a>
+                {' '}
+                in Google Cloud, then try syncing again.
+              </>
+            )}
+          </p>
+        )}
         {notice && <p className="hrops-ticket-notice" role="status">{notice}</p>}
 
         <section className="hrops-ticket-stats" aria-label="Ticket summary">

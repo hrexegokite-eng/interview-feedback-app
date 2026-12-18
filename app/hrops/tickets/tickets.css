@@ -1,4 +1,6 @@
 .hrops-ticket-notice { margin: 0 0 14px; color: var(--ok); font-size: 13px; }
+.hrops-ticket-google-error { margin: 0 0 14px; }
+.hrops-ticket-google-error a { color: inherit; font-weight: 800; text-decoration: underline; }
 .hrops-ticket-page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; margin: 24px 0 18px; }
 .hrops-ticket-page-heading h1 { margin: 8px 0 0; font-size: 27px; letter-spacing: -.03em; }
 .hrops-ticket-page-heading p { margin: 6px 0 0; color: var(--mut); font-size: 13px; }
