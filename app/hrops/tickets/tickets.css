@@ -5,6 +5,9 @@
 .hrops-ticket-breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--mut); font-size: 12px; }
 .hrops-ticket-breadcrumb button { padding: 0; border: 0; background: none; color: var(--link); cursor: pointer; }
 .hrops-ticket-create { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; }
+.hrops-ticket-heading-actions { display: flex; align-items: center; gap: 8px; }
+.hrops-ticket-google-sync { display: inline-flex; align-items: center; gap: 8px; min-height: 42px; border-color: var(--line); background: var(--card); color: var(--ink2); }
+.hrops-ticket-google-sync.connected { border-color: var(--okb); background: var(--okb); color: var(--ok); }
 .hrops-ticket-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; }
 .hrops-ticket-stat {
   display: flex;
@@ -133,6 +136,8 @@
 @media (max-width: 560px) {
   .hrops-ticket-page-heading { align-items: stretch; flex-direction: column; }
   .hrops-ticket-page-heading h1 { font-size: 23px; }
+  .hrops-ticket-heading-actions { display: grid; grid-template-columns: 1fr 1fr; }
+  .hrops-ticket-heading-actions > button { justify-content: center; }
   .hrops-ticket-create { justify-content: center; }
   .hrops-ticket-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
   .hrops-ticket-stat { gap: 9px; padding: 12px; }

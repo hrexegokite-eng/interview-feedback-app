@@ -42,12 +42,36 @@ export default function HropsTicketsPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
+  const [googleTasksConnected, setGoogleTasksConnected] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   async function loadTickets() {
     const result = await api('/api/hrops/tickets');
     setTickets(result.tickets);
     setAssignees(result.assignees);
+    setGoogleTasksConnected(result.googleTasksConnected);
     return result.tickets;
+  }
+
+  async function syncGoogleTasks() {
+    if (!googleTasksConnected) {
+      window.location.href = '/api/auth/google';
+      return;
+    }
+    setSyncing(true);
+    setError('');
+    setNotice('');
+    try {
+      const result = await api('/api/hrops/tickets/sync', { method: 'POST' });
+      await loadTickets();
+      setNotice(result.changed
+        ? `Google Tasks synced. ${result.changed} ticket${result.changed === 1 ? '' : 's'} updated.`
+        : 'Google Tasks is up to date.');
+    } catch (requestError) {
+      setError(requestError.message || 'Could not sync Google Tasks.');
+    } finally {
+      setSyncing(false);
+    }
   }
 
   useEffect(() => {
@@ -206,9 +230,20 @@ export default function HropsTicketsPage() {
             <h1>HR Ops tickets</h1>
             <p>Keep follow-ups organized, visible, and moving forward.</p>
           </div>
-          <button className="btn primary hrops-ticket-create" type="button" onClick={createTicket}>
-            <Icon n="plus" s={16} />Create ticket
-          </button>
+          <div className="hrops-ticket-heading-actions">
+            <button
+              className={`btn hrops-ticket-google-sync${googleTasksConnected ? ' connected' : ''}`}
+              type="button"
+              onClick={syncGoogleTasks}
+              disabled={syncing}
+            >
+              <Icon n="refresh" s={15} />
+              {syncing ? 'Syncing…' : googleTasksConnected ? 'Sync Google Tasks' : 'Connect Google Tasks'}
+            </button>
+            <button className="btn primary hrops-ticket-create" type="button" onClick={createTicket}>
+              <Icon n="plus" s={16} />Create ticket
+            </button>
+          </div>
         </header>
 
         <HropsTicketReminders />

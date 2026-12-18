@@ -1,6 +1,7 @@
 import { bad, getModuleAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { canAccessHropsTicket, isHropsAdmin, readHropsTicket } from '@/lib/hrops-tickets';
+import { syncTicketToGoogle } from '@/lib/hrops-google-tasks';
 
 const UUID = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
@@ -48,5 +49,8 @@ export async function PATCH(request, { params }) {
     SELECT * FROM updated_ticket
   `;
   if (!tickets.length) return bad('Ticket not found.', 404);
+  const googleSync = await syncTicketToGoogle(admin, tickets[0]);
+  if (googleSync.error) tickets[0].google_sync_error = googleSync.error;
+  else tickets[0].google_synced = true;
   return Response.json(tickets[0]);
 }

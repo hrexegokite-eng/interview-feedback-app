@@ -26,8 +26,10 @@ export async function GET(req) {
   googleAuthUrl.searchParams.set('client_id', clientId);
   googleAuthUrl.searchParams.set('redirect_uri', redirectUri);
   googleAuthUrl.searchParams.set('response_type', 'code');
-  googleAuthUrl.searchParams.set('scope', 'openid email profile');
-  googleAuthUrl.searchParams.set('prompt', 'select_account');
+  googleAuthUrl.searchParams.set('scope', 'openid email profile https://www.googleapis.com/auth/tasks');
+  googleAuthUrl.searchParams.set('include_granted_scopes', 'true');
+  googleAuthUrl.searchParams.set('access_type', 'offline');
+  googleAuthUrl.searchParams.set('prompt', 'consent');
   googleAuthUrl.searchParams.set('state', state);
 
   const res = NextResponse.redirect(googleAuthUrl.toString());

@@ -70,6 +70,11 @@ export async function GET(req) {
     const sessionToken = await createSession(profile.email, {
       name: profile.name || '',
       picture: profile.picture || '',
+      googleAccessToken: tokenData.access_token,
+      googleRefreshToken: tokenData.refresh_token || '',
+      googleTokenExpiresAt: tokenData.expires_in
+        ? Date.now() + Number(tokenData.expires_in) * 1000
+        : 0,
     });
 
     const res = NextResponse.redirect(new URL('/portal', baseUrl));

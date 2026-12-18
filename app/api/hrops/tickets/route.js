@@ -1,6 +1,7 @@
 import { bad, getModuleAdmin } from '@/lib/auth';
 import { sql } from '@/lib/db';
 import { isHropsAdmin, listHropsAssignees, readHropsTicket } from '@/lib/hrops-tickets';
+import { syncTicketToGoogle } from '@/lib/hrops-google-tasks';
 
 export const dynamic = 'force-dynamic';
 
@@ -31,7 +32,8 @@ export async function GET() {
       ORDER BY CASE WHEN status = 'completed' THEN 1 ELSE 0 END, due_date ASC, created_at DESC
     `;
   const assignees = await listHropsAssignees();
-  return Response.json({ tickets, assignees });
+  const googleTasksConnected = !!(admin.googleAccessToken || admin.googleRefreshToken);
+  return Response.json({ tickets, assignees, googleTasksConnected });
 }
 
 export async function POST(request) {
@@ -57,5 +59,8 @@ export async function POST(request) {
     )
     SELECT * FROM new_ticket
   `;
+  const googleSync = await syncTicketToGoogle(admin, tickets[0]);
+  if (!googleSync.error) tickets[0].google_synced = true;
+  else tickets[0].google_sync_error = googleSync.error;
   return Response.json(tickets[0], { status: 201 });
 }
