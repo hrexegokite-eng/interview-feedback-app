@@ -3,11 +3,29 @@ import { bad } from '@/lib/auth';
 import { validateCustomEvaluation, validateEvaluation } from '@/lib/interview-feedback';
 
 const TOKEN = /^[a-f0-9]{32}$/;
+const CACHE_TTL_MS = 30000;
+const feedbackCache = globalThis.__feedbackRouteCache || new Map();
+globalThis.__feedbackRouteCache = feedbackCache;
+
+function getCachedFeedback(token) {
+  const cached = feedbackCache.get(token);
+  if (!cached || cached.expiresAt <= Date.now()) {
+    feedbackCache.delete(token);
+    return null;
+  }
+  return cached.value;
+}
 
 // Public: what the interviewer sees when they open their link
 export async function GET(_req, { params }) {
   const { token } = await params;
   if (!TOKEN.test(token)) return bad('Link not found.', 404);
+  const cached = getCachedFeedback(token);
+  if (cached) {
+    return Response.json(cached, {
+      headers: { 'Cache-Control': 'private, max-age=15, stale-while-revalidate=60' },
+    });
+  }
   const rows = await sql`
     select r.round_no, r.name as round_name, r.interviewer, r.scheduled_at, r.decision, r.note, r.evaluation, r.form_snapshot,
            r.meet_link, r.cv_url, r.cv_filename,
@@ -15,7 +33,10 @@ export async function GET(_req, { params }) {
     from rounds r join candidates c on c.id = r.candidate_id
     where r.token = ${token}`;
   if (!rows.length) return bad('Link not found.', 404);
-  return Response.json(rows[0]);
+  feedbackCache.set(token, { value: rows[0], expiresAt: Date.now() + CACHE_TTL_MS });
+  return Response.json(rows[0], {
+    headers: { 'Cache-Control': 'private, max-age=15, stale-while-revalidate=60' },
+  });
 }
 
 // Public: the interviewer submits their decision
@@ -46,5 +67,6 @@ export async function POST(req, { params }) {
     from r
     where c.id = r.candidate_id
       and r.round_no = (select max(round_no) from rounds where candidate_id = r.candidate_id)`;
+  feedbackCache.delete(token);
   return Response.json({ ok: true });
 }
