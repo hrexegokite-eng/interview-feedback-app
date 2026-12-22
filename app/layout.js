@@ -5,8 +5,8 @@ import ChatNotifications from '@/components/chat-notifications';
 import ChatCallManager from '@/components/chat-call-manager';
 
 export const metadata = {
-  title: 'Go Kite · Interview Feedback',
-  description: 'Interview scheduling and feedback for Go Kite Travel & Tours',
+  title: 'Go Kite · Workspace',
+  description: 'Go Kite Travel & Tours employee workspace',
   appleWebApp: {
     capable: true,
     statusBarStyle: 'black-translucent',

@@ -89,27 +89,6 @@ function blankMarketingForm() {
   };
 }
 
-function blankGeneralForm() {
-  const question = (label, type = 'short_text', options, section = '') => ({
-    id: questionId(),
-    label,
-    type,
-    required: true,
-    ...(section ? { section } : {}),
-    ...(options ? { options, optionsText: options.join('\n') } : {}),
-  });
-
-  return {
-    id: '',
-    name: 'General',
-    questions: [
-      question('Full name', 'short_text', null, 'Employee Details'),
-      question('Department', 'short_text', null, 'Employee Details'),
-      question('T-shirt size', 'dropdown', ['XS', 'S', 'M', 'L', 'XL', 'XXL'], 'Employee Details'),
-    ],
-  };
-}
-
 export default function FeedbackForms() {
   const [forms, setForms] = useState([]);
   const [form, setForm] = useState(null);
@@ -226,9 +205,6 @@ export default function FeedbackForms() {
             <p className="sm mut">Create named forms for the SBU dropdown. Editing a form affects new interview links only.</p>
           </div>
           <div className="feedback-form-list-actions">
-            <button className="btn ghost" disabled={busy} onClick={() => { setError(''); setMessage(''); setForm(blankGeneralForm()); }}>
-              Create General form
-            </button>
             <button className="btn ghost" disabled={busy} onClick={() => { setError(''); setMessage(''); setForm(blankB2CForm()); }}>
               Create B2C form
             </button>
