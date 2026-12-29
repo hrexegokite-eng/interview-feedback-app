@@ -27,6 +27,13 @@ const tools = [
     route: '/payslip',
     icon: 'cal',
   },
+  {
+    title: 'Offer Letter Generator',
+    shortName: 'Offer Letters',
+    description: 'Create a five-page offer letter pack with compensation, terms, and acceptance.',
+    route: '/offer-letter',
+    icon: 'file',
+  },
 ];
 
 export default function HropsHome() {

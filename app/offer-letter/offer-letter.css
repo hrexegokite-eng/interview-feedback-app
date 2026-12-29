@@ -1,0 +1,98 @@
+.offer-letter-workspace-panel { overflow: hidden; }
+.offer-letter-brand-title { border-left: 1px solid var(--line); padding-left: 14px; font-size: 15px; font-weight: 600; }
+.offer-letter-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin: 22px 0 18px; }
+.offer-letter-heading h1 { margin: 0; font-size: 25px; }
+.offer-letter-heading p { margin: 6px 0 0; }
+.offer-letter-layout { display: grid; grid-template-columns: minmax(360px, 430px) minmax(0, 1fr); align-items: start; gap: 24px; }
+.offer-letter-panel { min-width: 0; padding: 20px; }
+.offer-letter-panel h2 { margin: 0 0 12px; font-size: 17px; }
+.offer-letter-panel h3 { margin: 18px 0 7px; color: var(--mut); font-size: 13px; }
+.offer-letter-panel label { display: block; margin: 9px 0 3px; color: var(--mut); font-size: 11px; }
+.offer-letter-panel input:not([type="checkbox"]), .offer-letter-panel textarea { width: 100%; min-width: 0; }
+.offer-letter-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.offer-letter-component-row { display: grid; grid-template-columns: 1fr 120px; align-items: end; gap: 8px; }
+.offer-letter-component-row label { margin-bottom: 4px; }
+.offer-letter-hint { margin: 7px 0; color: var(--mut); font-size: 11px; line-height: 1.5; }
+.offer-letter-reset { width: 100%; margin-top: 14px; }
+.offer-letter-preview { min-width: 0; overflow: hidden; }
+.offer-letter-document { display: grid; gap: 24px; }
+.offer-letter-responsive-tabs { display: none; }
+
+.offer-letter-paper {
+  position: relative;
+  width: 794px;
+  min-height: 1123px;
+  margin: 0 auto;
+  padding: 58px 70px 56px;
+  overflow: hidden;
+  background: #fff;
+  color: #000;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
+  font: 11px/1.55 Arial, sans-serif;
+  zoom: var(--offer-scale, 1);
+}
+.offer-letter-header { display: flex; align-items: center; gap: 15px; padding-bottom: 14px; border-bottom: 2px solid #1d6f86; }
+.offer-letter-logo { width: 74px; height: 58px; display: grid; place-items: center; }
+.offer-letter-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.offer-letter-company { display: grid; gap: 3px; color: #174f60; font-size: 10px; }
+.offer-letter-company strong { font-size: 15px; }
+.offer-letter-date { margin-top: 34px; text-align: right; }
+.offer-letter-candidate { display: grid; gap: 3px; margin-top: 26px; white-space: pre-line; }
+.offer-letter-opening-page h1 { margin: 38px 0 24px; color: #174f60; font-size: 24px; text-align: center; }
+.offer-letter-opening-page p { margin: 0 0 13px; text-align: justify; }
+.offer-letter-signature { display: grid; justify-items: start; margin-top: 46px; }
+.offer-letter-signature-space { height: 70px; }
+.offer-letter-acceptance-line { margin-top: 30px; padding-top: 12px; border-top: 1px solid #777; }
+.offer-letter-page-footer { position: absolute; left: 70px; right: 70px; bottom: 24px; color: #777; font-size: 8px; text-align: center; }
+.offer-letter-page-title { margin: 34px 0 26px; padding-bottom: 10px; border-bottom: 1px solid #1d6f86; color: #174f60; font-size: 16px; font-weight: 700; text-align: center; }
+.offer-letter-terms-content h2 { margin: 20px 0 5px; color: #174f60; font-size: 12px; }
+.offer-letter-terms-content p { margin: 0 0 10px; text-align: justify; }
+.offer-letter-compensation-page h2 { margin: 24px 0 10px; color: #174f60; font-size: 13px; }
+.offer-letter-compensation-table { width: 100%; border-collapse: collapse; }
+.offer-letter-compensation-table th, .offer-letter-compensation-table td { padding: 7px 8px; border: 1px solid #777; font-size: 10px; }
+.offer-letter-compensation-table th { background: #eaf3f5; color: #174f60; }
+.offer-letter-compensation-table td:nth-child(n+2), .offer-letter-compensation-table th:nth-child(n+2) { text-align: right; }
+.offer-letter-compensation-table .offer-letter-total td { background: #eaf3f5; font-weight: 700; }
+.offer-letter-small { color: #555; font-size: 9px; }
+.offer-letter-acceptance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; margin-top: 26px; }
+.offer-letter-acceptance-grid div { display: grid; gap: 7px; }
+.offer-letter-acceptance-grid span { color: #555; font-size: 9px; }
+.offer-letter-acceptance-grid b { font-size: 10px; font-weight: 400; }
+.offer-letter-hr-box { display: grid; gap: 8px; margin-top: 38px; padding: 14px; border: 1px solid #777; border-radius: 7px; }
+.offer-letter-hr-box strong { color: #174f60; }
+
+@media (max-width: 1100px) {
+  .offer-letter-layout { grid-template-columns: 1fr; }
+  .offer-letter-responsive-tabs { display: flex; gap: 8px; margin: 0 0 14px; border-bottom: 1px solid var(--line); }
+  .offer-letter-responsive-tabs button { padding: 9px 12px; border: 0; border-bottom: 2px solid transparent; background: transparent; color: var(--mut); cursor: pointer; }
+  .offer-letter-responsive-tabs button.active { border-bottom-color: var(--acc); color: var(--acc); font-weight: 700; }
+  .offer-letter-layout.preview-active .offer-letter-panel,
+  .offer-letter-layout:not(.preview-active) .offer-letter-preview { display: none; }
+}
+@media (max-width: 900px) {
+  .offer-letter-brand-title { padding-left: 9px; font-size: 12px; }
+}
+@media (max-width: 560px) {
+  .offer-letter-heading { align-items: stretch; flex-direction: column; }
+  .offer-letter-panel { padding: 16px; }
+  .offer-letter-grid-2 { grid-template-columns: 1fr; }
+}
+@media print {
+  @page { size: A4; margin: 0; }
+  body { background: #fff !important; }
+  .offer-letter-responsive-tabs { display: none !important; }
+  body * { visibility: hidden !important; }
+  .offer-letter-document, .offer-letter-document *, .offer-letter-paper, .offer-letter-paper * { visibility: visible !important; }
+  .offer-letter-document { display: block !important; }
+  .offer-letter-paper {
+    position: relative;
+    width: 794px;
+    min-height: 1123px;
+    margin: 0;
+    box-shadow: none;
+    zoom: 1;
+    break-after: page;
+    page-break-after: always;
+  }
+  .offer-letter-paper:last-child { break-after: auto; page-break-after: auto; }
+}
