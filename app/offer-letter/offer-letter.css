@@ -8,11 +8,10 @@
 .offer-letter-panel h2 { margin: 0 0 12px; font-size: 17px; }
 .offer-letter-panel h3 { margin: 18px 0 7px; color: var(--mut); font-size: 13px; }
 .offer-letter-panel label { display: block; margin: 9px 0 3px; color: var(--mut); font-size: 11px; }
-.offer-letter-panel input:not([type="checkbox"]), .offer-letter-panel textarea { width: 100%; min-width: 0; }
+.offer-letter-panel input:not([type="checkbox"]), .offer-letter-panel textarea, .offer-letter-panel select { width: 100%; min-width: 0; }
 .offer-letter-grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .offer-letter-component-row { display: grid; grid-template-columns: 1fr 120px; align-items: end; gap: 8px; }
 .offer-letter-component-row label { margin-bottom: 4px; }
-.offer-letter-hint { margin: 7px 0; color: var(--mut); font-size: 11px; line-height: 1.5; }
 .offer-letter-reset { width: 100%; margin-top: 14px; }
 .offer-letter-preview { min-width: 0; overflow: hidden; }
 .offer-letter-document { display: grid; gap: 24px; }
@@ -23,43 +22,52 @@
   width: 794px;
   min-height: 1123px;
   margin: 0 auto;
-  padding: 58px 70px 56px;
+  padding: 48px 58px 46px;
   overflow: hidden;
   background: #fff;
   color: #000;
   box-shadow: 0 2px 10px rgba(0, 0, 0, .15);
-  font: 11px/1.55 Arial, sans-serif;
+  font: 9.2px/1.35 Arial, sans-serif;
   zoom: var(--offer-scale, 1);
 }
-.offer-letter-header { display: flex; align-items: center; gap: 15px; padding-bottom: 14px; border-bottom: 2px solid #1d6f86; }
-.offer-letter-logo { width: 74px; height: 58px; display: grid; place-items: center; }
+.offer-letter-header { display: flex; align-items: flex-start; justify-content: space-between; min-height: 72px; }
+.offer-letter-logo { width: 92px; height: 70px; display: grid; place-items: center; }
 .offer-letter-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.offer-letter-company { display: grid; gap: 3px; color: #174f60; font-size: 10px; }
-.offer-letter-company strong { font-size: 15px; }
-.offer-letter-date { margin-top: 34px; text-align: right; }
-.offer-letter-candidate { display: grid; gap: 3px; margin-top: 26px; white-space: pre-line; }
-.offer-letter-opening-page h1 { margin: 38px 0 24px; color: #174f60; font-size: 24px; text-align: center; }
-.offer-letter-opening-page p { margin: 0 0 13px; text-align: justify; }
-.offer-letter-signature { display: grid; justify-items: start; margin-top: 46px; }
-.offer-letter-signature-space { height: 70px; }
-.offer-letter-acceptance-line { margin-top: 30px; padding-top: 12px; border-top: 1px solid #777; }
-.offer-letter-page-footer { position: absolute; left: 70px; right: 70px; bottom: 24px; color: #777; font-size: 8px; text-align: center; }
-.offer-letter-page-title { margin: 34px 0 26px; padding-bottom: 10px; border-bottom: 1px solid #1d6f86; color: #174f60; font-size: 16px; font-weight: 700; text-align: center; }
-.offer-letter-terms-content h2 { margin: 20px 0 5px; color: #174f60; font-size: 12px; }
-.offer-letter-terms-content p { margin: 0 0 10px; text-align: justify; }
-.offer-letter-compensation-page h2 { margin: 24px 0 10px; color: #174f60; font-size: 13px; }
-.offer-letter-compensation-table { width: 100%; border-collapse: collapse; }
-.offer-letter-compensation-table th, .offer-letter-compensation-table td { padding: 7px 8px; border: 1px solid #777; font-size: 10px; }
-.offer-letter-compensation-table th { background: #eaf3f5; color: #174f60; }
-.offer-letter-compensation-table td:nth-child(n+2), .offer-letter-compensation-table th:nth-child(n+2) { text-align: right; }
-.offer-letter-compensation-table .offer-letter-total td { background: #eaf3f5; font-weight: 700; }
-.offer-letter-small { color: #555; font-size: 9px; }
-.offer-letter-acceptance-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 36px; margin-top: 26px; }
-.offer-letter-acceptance-grid div { display: grid; gap: 7px; }
-.offer-letter-acceptance-grid span { color: #555; font-size: 9px; }
-.offer-letter-acceptance-grid b { font-size: 10px; font-weight: 400; }
-.offer-letter-hr-box { display: grid; gap: 8px; margin-top: 38px; padding: 14px; border: 1px solid #777; border-radius: 7px; }
-.offer-letter-hr-box strong { color: #174f60; }
+.offer-letter-company { display: grid; justify-items: end; gap: 2px; margin-top: 8px; font-size: 8px; text-align: right; }
+.offer-letter-company strong { font-size: 10px; }
+.offer-letter-opening-page h1 { margin: 4px 0 20px; font-size: 17px; text-align: center; }
+.offer-letter-to { display: grid; gap: 1px; margin: 4px 0 21px; white-space: pre-line; }
+.offer-letter-opening-page p { margin: 0 0 8px; text-align: justify; }
+.offer-letter-opening-page ol { margin: 3px 0 8px; padding-left: 24px; }
+.offer-letter-opening-page li { margin: 0 0 2px; }
+.offer-letter-signatures { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; margin-top: 18px; }
+.offer-letter-signatures > div { display: grid; justify-items: start; }
+.offer-letter-signature-space { height: 42px; }
+.offer-letter-address { display: grid; gap: 1px; margin-top: 16px; }
+.offer-letter-page-footer { position: absolute; left: 58px; right: 58px; bottom: 20px; color: #777; font-size: 7px; text-align: center; }
+.offer-letter-annexure-page h1 { margin: 8px 0 3px; font-size: 15px; text-align: center; }
+.offer-letter-annexure-page h2 { margin: 0 0 2px; font-size: 11px; text-align: center; }
+.offer-letter-annexure-page h3 { margin: 0 0 12px; font-size: 10px; text-align: center; }
+.offer-letter-annexure-page > p { margin: 0 0 10px; text-align: justify; }
+.offer-letter-terms-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.offer-letter-terms-table th, .offer-letter-terms-table td { padding: 5px 6px; border: 1px solid #777; vertical-align: top; text-align: left; }
+.offer-letter-terms-table th { width: 27%; font-weight: 700; }
+.offer-letter-terms-table td { width: 73%; }
+.offer-letter-page-three-table { margin-top: 6px; }
+.offer-letter-page-three-table th, .offer-letter-page-three-table td { padding: 7px 8px; }
+.offer-letter-page-four table { margin-top: 8px; }
+.offer-letter-page-five h1 { margin-top: 10px; }
+.offer-letter-page-five h2 { margin: 22px 0 10px; font-size: 12px; text-align: left; }
+.offer-letter-salary-table { width: 100%; border-collapse: collapse; }
+.offer-letter-salary-table th, .offer-letter-salary-table td { padding: 6px 8px; border: 1px solid #777; }
+.offer-letter-salary-table th { font-weight: 700; text-align: left; }
+.offer-letter-salary-table td:nth-child(n+2), .offer-letter-salary-table th:nth-child(n+2) { text-align: right; }
+.offer-letter-salary-table .offer-letter-gross td { font-weight: 700; }
+.offer-letter-salary-note { margin: 12px 0 22px !important; font-size: 8.5px; }
+.offer-letter-acceptance-copy { margin: 0 0 26px !important; }
+.offer-letter-acceptance-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 55px; margin-top: 22px; }
+.offer-letter-acceptance-fields div { display: grid; gap: 7px; }
+.offer-letter-acceptance-fields b { font-size: 9px; font-weight: 400; }
 
 @media (max-width: 1100px) {
   .offer-letter-layout { grid-template-columns: 1fr; }
@@ -69,9 +77,7 @@
   .offer-letter-layout.preview-active .offer-letter-panel,
   .offer-letter-layout:not(.preview-active) .offer-letter-preview { display: none; }
 }
-@media (max-width: 900px) {
-  .offer-letter-brand-title { padding-left: 9px; font-size: 12px; }
-}
+@media (max-width: 900px) { .offer-letter-brand-title { padding-left: 9px; font-size: 12px; } }
 @media (max-width: 560px) {
   .offer-letter-heading { align-items: stretch; flex-direction: column; }
   .offer-letter-panel { padding: 16px; }
@@ -84,15 +90,6 @@
   body * { visibility: hidden !important; }
   .offer-letter-document, .offer-letter-document *, .offer-letter-paper, .offer-letter-paper * { visibility: visible !important; }
   .offer-letter-document { display: block !important; }
-  .offer-letter-paper {
-    position: relative;
-    width: 794px;
-    min-height: 1123px;
-    margin: 0;
-    box-shadow: none;
-    zoom: 1;
-    break-after: page;
-    page-break-after: always;
-  }
+  .offer-letter-paper { position: relative; width: 794px; min-height: 1123px; margin: 0; box-shadow: none; zoom: 1; break-after: page; page-break-after: always; }
   .offer-letter-paper:last-child { break-after: auto; page-break-after: auto; }
 }
