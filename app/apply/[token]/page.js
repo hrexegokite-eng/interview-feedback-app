@@ -24,7 +24,7 @@ function inlineText(value) {
   });
 }
 
-function formattedText(value) {
+function formattedText(value, forceBullets = false) {
   const lines = String(value || '').replace(/\r/g, '').split('\n');
   const output = [];
   let autoBullet = false;
@@ -47,7 +47,7 @@ function formattedText(value) {
       autoBullet = AUTO_BULLET_HEADINGS.has(headingNormalized);
       return;
     }
-    const bulletText = explicitBullet?.[1] || numbered?.[2] || (autoBullet ? line : null);
+    const bulletText = explicitBullet?.[1] || numbered?.[2] || (forceBullets || autoBullet ? line : null);
     if (bulletText) {
       output.push(
         <div className="apply-bullet" key={index}>
@@ -103,7 +103,7 @@ export default function Apply() {
           {job.status !== 'open' && <p className="err">This job is no longer accepting applications.</p>}
           <section className="card" style={{ marginTop: 20 }}>
             <h2>About the role</h2>{formattedText(job.description)}
-            {job.requirements && <><h2>Requirements</h2>{formattedText(job.requirements)}</>}
+            {job.requirements && <><h2>Requirements</h2>{formattedText(job.requirements, true)}</>}
           </section>
           {job.status === 'open' && <form className="card" onSubmit={submit} style={{ marginTop: 20 }}>
             <h2>Apply now</h2>
