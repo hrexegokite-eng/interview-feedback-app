@@ -1973,6 +1973,36 @@ input:focus, textarea:focus, select:focus {
   transition: transform var(--dur) var(--ease-std), box-shadow var(--dur) var(--ease-std), border-color var(--dur) var(--ease-std);
 }
 
+.apply-section-heading {
+  margin: 20px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ink);
+}
+
+.apply-paragraph {
+  margin: 0 0 10px;
+  line-height: 1.65;
+}
+
+.apply-bullet {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 0 0 8px;
+  line-height: 1.55;
+}
+
+.apply-bullet > span {
+  color: var(--acc);
+  font-size: 18px;
+  line-height: 1.35;
+}
+
+.apply-bullet p {
+  margin: 0;
+}
+
 .portal-module:hover,
 .portal-module:focus-visible {
   transform: translateY(-3px) !important;

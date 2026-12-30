@@ -3,6 +3,66 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import { Logo, api } from '@/components/ui';
 
+const AUTO_BULLET_HEADINGS = new Set([
+  'key responsibilities',
+  'responsibilities',
+  'requirements',
+  'qualifications',
+  'skills',
+  'benefits',
+  'what you will do',
+  'who you are',
+]);
+
+function inlineText(value) {
+  const parts = value.split(/(\*\*[^*]+\*\*|__[^_]+__)/g);
+  return parts.map((part, index) => {
+    if ((part.startsWith('**') && part.endsWith('**')) || (part.startsWith('__') && part.endsWith('__'))) {
+      return <b key={index}>{part.slice(2, -2)}</b>;
+    }
+    return part;
+  });
+}
+
+function formattedText(value) {
+  const lines = String(value || '').replace(/\r/g, '').split('\n');
+  const output = [];
+  let autoBullet = false;
+
+  lines.forEach((raw, index) => {
+    const line = raw.trim();
+    const markdownHeading = line.match(/^#{1,3}\s+(.+)$/);
+    const normalized = line.toLowerCase().replace(/[:*_]/g, '').trim();
+    const headingNormalized = markdownHeading
+      ? markdownHeading[1].toLowerCase().replace(/[:*_]/g, '').trim()
+      : normalized;
+    const heading = markdownHeading || (AUTO_BULLET_HEADINGS.has(normalized) || line.endsWith(':'));
+    const explicitBullet = line.match(/^[-*+]\s+(.+)$/);
+    const numbered = line.match(/^(\d+[.)])\s+(.+)$/);
+
+    if (!line) return;
+    if (heading) {
+      const headingText = markdownHeading ? markdownHeading[1] : line.replace(/:$/, '');
+      output.push(<h3 key={index} className="apply-section-heading">{inlineText(headingText)}</h3>);
+      autoBullet = AUTO_BULLET_HEADINGS.has(headingNormalized);
+      return;
+    }
+    const bulletText = explicitBullet?.[1] || numbered?.[2] || (autoBullet ? line : null);
+    if (bulletText) {
+      output.push(
+        <div className="apply-bullet" key={index}>
+          <span aria-hidden="true">•</span>
+          <p>{inlineText(bulletText)}</p>
+        </div>
+      );
+      return;
+    }
+    output.push(<p className="apply-paragraph" key={index}>{inlineText(line)}</p>);
+  });
+
+  return output;
+}
+
 export default function Apply() {
   const { token } = useParams();
   const [job, setJob] = useState(null);
@@ -42,8 +102,8 @@ export default function Apply() {
           {job.closing_date && <p className="sm mut">Applications close {new Date(`${job.closing_date}T00:00:00`).toLocaleDateString()}</p>}
           {job.status !== 'open' && <p className="err">This job is no longer accepting applications.</p>}
           <section className="card" style={{ marginTop: 20 }}>
-            <h2>About the role</h2><p style={{ whiteSpace: 'pre-wrap' }}>{job.description}</p>
-            {job.requirements && <><h2>Requirements</h2><p style={{ whiteSpace: 'pre-wrap' }}>{job.requirements}</p></>}
+            <h2>About the role</h2>{formattedText(job.description)}
+            {job.requirements && <><h2>Requirements</h2>{formattedText(job.requirements)}</>}
           </section>
           {job.status === 'open' && <form className="card" onSubmit={submit} style={{ marginTop: 20 }}>
             <h2>Apply now</h2>
