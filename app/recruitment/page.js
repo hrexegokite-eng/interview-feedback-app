@@ -13,6 +13,7 @@ export default function Recruitment() {
   const [form, setForm] = useState(blank);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
+  const [statusBusy, setStatusBusy] = useState('');
   const [tab, setTab] = useState('jobs');
 
   async function load() {
@@ -39,6 +40,19 @@ export default function Recruitment() {
       await api(`/api/recruitment/jobs/${job.id}`, { method: 'PATCH', body: { status: job.status === 'open' ? 'closed' : 'open' } });
       await load();
     } catch (e) { setError(e.message); }
+  }
+  async function updateStatus(applicationId, status) {
+    setStatusBusy(applicationId);
+    setError('');
+    try {
+      await api(`/api/recruitment/applications/${applicationId}`, { method: 'PATCH', body: { status } });
+      setApplications((current) => current.map((application) =>
+        application.id === applicationId ? { ...application, status } : application
+      ));
+    } catch (e) {
+      setError(e.message);
+    }
+    setStatusBusy('');
   }
   const update = (key) => (e) => setForm({ ...form, [key]: e.target.value });
   const origin = typeof window !== 'undefined' ? window.location.origin : '';
@@ -72,6 +86,21 @@ export default function Recruitment() {
         {tab === 'applications' && <section className="card" style={{ marginTop: 20 }}><h2>Candidate applications</h2>
           {applications.length === 0 ? <p className="mut">No applications yet.</p> : applications.map((app) => <div key={app.id} className="row" style={{ alignItems: 'flex-start', borderTop: '1px solid var(--line)', paddingTop: 14 }}>
             <div className="grow"><b>{app.full_name}</b> · {app.job_title}<p className="sm mut">{app.email} · {app.phone || 'No phone'} · {new Date(app.created_at).toLocaleString()}</p>{app.cover_letter && <p style={{ whiteSpace: 'pre-wrap' }}>{app.cover_letter}</p>}<a href={`/api/uploads/${app.cv_upload_id}`} target="_blank" rel="noreferrer" className="btn ghost"><Icon n="file" s={14} /> {app.cv_filename || 'View CV'}</a></div>
+            <div style={{ minWidth: 190 }}>
+              <label className="sm mut" htmlFor={`application-status-${app.id}`}>Application status</label>
+              <select
+                id={`application-status-${app.id}`}
+                value={app.status}
+                disabled={statusBusy === app.id}
+                onChange={(e) => updateStatus(app.id, e.target.value)}
+                style={{ width: '100%', marginTop: 6 }}
+              >
+                <option value="new">New</option>
+                <option value="reviewed">Reviewed</option>
+                <option value="shortlisted">Select candidate</option>
+                <option value="rejected">Reject candidate</option>
+              </select>
+            </div>
           </div>)}
         </section>}
       </div>
